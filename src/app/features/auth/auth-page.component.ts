@@ -1,24 +1,29 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { UserPreferencesService, WorkspaceRole } from '../../core/services/user-preferences.service';
+import { AuthSessionService } from '../../core/auth/auth-session.service';
+import { DemoAccount } from '../../core/auth/auth-provider';
 
 @Component({
   selector: 'app-auth-page',
   imports: [FormsModule, RouterLink],
   templateUrl: './auth-page.component.html',
-  styleUrl: './auth-page.component.scss'
+  styleUrl: './auth-page.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AuthPageComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly preferences = inject(UserPreferencesService);
+  private readonly authSession = inject(AuthSessionService);
   protected mode: 'login' | 'register' | 'forgot' = 'login';
-  protected email = 'jordan@acme-industries.com';
+  protected username = '';
+  protected email = '';
   protected password = '';
   protected company = '';
   protected readonly error = signal('');
   protected readonly submitted = signal(false);
+  protected readonly isSubmitting = signal(false);
+  protected readonly demoAccounts = this.authSession.demoAccounts;
 
   ngOnInit(): void {
     this.route.data.subscribe(data => this.mode = (data['mode'] as 'login' | 'register' | 'forgot') ?? 'login');
@@ -26,20 +31,31 @@ export class AuthPageComponent implements OnInit {
 
   protected submit(): void {
     this.error.set('');
-    if (!this.email.trim() || (this.mode !== 'forgot' && !this.password.trim())) {
-      this.error.set('Enter your email and password to continue.');
-      return;
-    }
-    if (this.mode === 'forgot') {
+    if (this.mode === 'forgot' || this.mode === 'register') {
+      if (!this.email.trim()) { this.error.set('Enter your email address to continue.'); return; }
       this.submitted.set(true);
       return;
     }
-    const role: WorkspaceRole = this.mode === 'register' ? 'ROLE_B2B_BUYER' : 'ROLE_ADMIN';
-    const name = this.email.split('@')[0].split(/[._-]/).map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
-    const profile = { id: 'usr-demo-01', name, email: this.email, organization: this.company.trim() || 'Acme Industries', role };
-    localStorage.setItem('prm-access-token', `mock.jwt.${btoa(JSON.stringify({ sub: profile.id, role, exp: Date.now() + 3600000 }))}`);
-    localStorage.setItem('prm-user', JSON.stringify(profile));
-    this.preferences.setProfile(profile);
-    void this.router.navigateByUrl('/dashboard');
+    if (!this.username.trim() || !this.password) { this.error.set('Enter the username and password for a demo role.'); return; }
+
+    this.isSubmitting.set(true);
+    this.authSession.login({ username: this.username, password: this.password }).subscribe({
+      next: () => {
+        this.isSubmitting.set(false);
+        const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+        const destination = returnUrl?.startsWith('/') && !returnUrl.startsWith('//') ? returnUrl : '/dashboard';
+        void this.router.navigateByUrl(destination);
+      },
+      error: (error: unknown) => {
+        this.isSubmitting.set(false);
+        this.error.set(error instanceof Error ? error.message : 'Sign-in failed. Check the demo credentials and try again.');
+      }
+    });
+  }
+
+  protected selectDemoAccount(account: DemoAccount): void {
+    this.username = account.username;
+    this.password = account.password;
+    this.error.set('');
   }
 }

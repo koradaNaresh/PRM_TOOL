@@ -18,7 +18,7 @@
           </div>
         }
       </nav>
-      <div class="sidebar-footer"><div class="help-card"><span class="help-icon">?</span><b>Need a hand?</b><p>Visit our resource center</p><a routerLink="/messages">Get support <span>↗</span></a></div><button class="user-row profile-trigger" type="button" (click)="toggleProfileMenu()" aria-label="Open profile settings"><span class="user-avatar">{{ initials(profile()) }}</span><span class="user-copy"><b>{{ displayName(profile()) }}</b><small>{{ roleLabel(profile().role) }}</small></span><span class="switch-chevron">⌄</span></button></div>
+      <div class="sidebar-footer"><div class="help-card"><span class="help-icon">?</span><b>Need a hand?</b><p>Visit our resource center</p><a routerLink="/messages">Get support <span>↗</span></a></div><button class="user-row profile-trigger" type="button" (click)="toggleProfileMenu()" aria-label="Open profile settings"><span class="user-avatar">{{ initials(profile()) }}</span><span class="user-copy"><b>{{ displayName(profile()) }}</b><small>{{ profileRoleLabel(profile()) }}</small></span><span class="switch-chevron">⌄</span></button></div>
     </aside>
     @if (menuOpen()) { <button class="drawer-scrim" aria-label="Close navigation" (click)="menuOpen.set(false)"></button> }
     <div class="main-column">
@@ -28,7 +28,7 @@
         <div class="topbar-actions"><label class="global-search"><span>⌕</span><input aria-label="Search PRM" placeholder="Search anything..." /><kbd>⌘ K</kbd></label><button class="icon-button theme-toggle" type="button" [attr.aria-label]="darkMode() ? 'Switch to light theme' : 'Switch to dark theme'" (click)="toggleTheme()">{{ darkMode() ? '☼' : '☾' }}</button><button class="icon-button notification-button" type="button" aria-label="Notifications" routerLink="/messages">♧<i></i></button><button class="top-user" type="button" (click)="toggleProfileMenu()" [attr.aria-expanded]="profileMenuOpen()"><span class="user-avatar">{{ initials(profile()) }}</span><span>{{ displayName(profile()) }}</span><span class="switch-chevron">⌄</span></button>
           @if (profileMenuOpen()) {
             <section class="profile-menu" aria-label="User profile and preferences">
-              <div class="profile-menu-heading"><span class="user-avatar profile-avatar-large">{{ initials(profile()) }}</span><div><b>{{ displayName(profile()) }}</b><small>{{ roleLabel(profile().role) }}</small></div></div>
+              <div class="profile-menu-heading"><span class="user-avatar profile-avatar-large">{{ initials(profile()) }}</span><div><b>{{ displayName(profile()) }}</b><small>{{ profileRoleLabel(profile()) }}</small></div></div>
               @if (profileEditing()) {
                 <div class="profile-editor"><label>Display name<input [ngModel]="profileDraftName()" (ngModelChange)="profileDraftName.set($event)" [ngModelOptions]="{standalone:true}" /></label><label>Organization<input [ngModel]="profileDraftOrganization()" (ngModelChange)="profileDraftOrganization.set($event)" [ngModelOptions]="{standalone:true}" /></label><button type="button" class="profile-save" (click)="saveProfile()">Save profile</button></div>
               } @else {

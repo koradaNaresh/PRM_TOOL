@@ -3,7 +3,7 @@ import { Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
 
 export type ColorTheme = 'light' | 'dark';
 export type TextDirection = 'ltr' | 'rtl';
-export type WorkspaceRole = 'ROLE_ADMIN' | 'ROLE_SUPPLIER' | 'ROLE_B2B_BUYER' | 'ROLE_B2C_BUYER' | 'ROLE_ENGINEER';
+export type WorkspaceRole = 'ROLE_ADMIN' | 'ROLE_SUPPLIER' | 'ROLE_BUYER' | 'ROLE_ENGINEER';
 
 export interface UserProfile {
   id: string;
@@ -11,6 +11,7 @@ export interface UserProfile {
   email: string;
   organization: string;
   role: WorkspaceRole;
+  buyerSegment?: 'B2B' | 'B2C';
 }
 
 const DEFAULT_PROFILE: UserProfile = {

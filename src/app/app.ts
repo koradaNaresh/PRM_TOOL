@@ -5,6 +5,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ErrorBoundaryComponent } from './core/error-boundary/error-boundary.component';
 import { UserPreferencesService, UserProfile } from './core/services/user-preferences.service';
+import { AuthSessionService } from './core/auth/auth-session.service';
 
 export interface NavigationItem {
   label: string;
@@ -28,6 +29,7 @@ export class App {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly preferences = inject(UserPreferencesService);
+  private readonly authSession = inject(AuthSessionService);
   protected readonly currentUrl = signal('/dashboard');
   protected readonly menuOpen = signal(false);
   protected readonly profileMenuOpen = signal(false);
@@ -48,8 +50,6 @@ export class App {
     { label: 'COMMUNICATION', items: [{ label: 'Messages', path: '/messages', icon: '▱' }] },
     { label: 'ADMINISTRATION', items: [{ label: 'Admin console', path: '/admin', icon: '⚙' }, { label: 'Disputes', path: '/admin/disputes', icon: '⚑' }, { label: 'Moderation', path: '/admin/moderation', icon: '◈' }, { label: 'Platform settings', path: '/admin/platform-settings', icon: '☷' }] }
   ];
-  private readonly adminPaths = new Set(['/admin', '/admin/disputes', '/admin/moderation', '/admin/platform-settings']);
-
   constructor() {
     this.currentUrl.set(this.router.url || '/dashboard');
     this.router.events.pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd), takeUntilDestroyed(this.destroyRef)).subscribe(event => {
@@ -100,13 +100,25 @@ export class App {
     return role.replace('ROLE_', '').replaceAll('_', ' ').toLowerCase().replace(/\b\w/g, letter => letter.toUpperCase());
   }
 
+  protected profileRoleLabel(profile: UserProfile): string {
+    return profile.buyerSegment ? `${this.roleLabel(profile.role)} · ${profile.buyerSegment}` : this.roleLabel(profile.role);
+  }
+
   protected canAccess(path: string): boolean {
-    if (!this.adminPaths.has(path)) return true;
-    try { return JSON.parse(localStorage.getItem('prm-user') ?? 'null')?.role === 'ROLE_ADMIN'; } catch { return false; }
+    const user = this.authSession.currentUser();
+    if (!user) return false;
+    if (path.startsWith('/admin')) return user.role === 'ROLE_ADMIN';
+    if (path.startsWith('/seller/')) return user.role === 'ROLE_ADMIN' || user.role === 'ROLE_SUPPLIER';
+    if (path.startsWith('/crm/policies')) return user.role === 'ROLE_ADMIN' || user.role === 'ROLE_ENGINEER';
+    if (path.startsWith('/crm/')) return ['ROLE_ADMIN', 'ROLE_ENGINEER', 'ROLE_SUPPLIER'].includes(user.role);
+    if (path === '/cart' || path === '/checkout') return user.role === 'ROLE_ADMIN' || user.role === 'ROLE_BUYER';
+    if (path === '/orders' || path === '/invoices' || path.startsWith('/orders/') || path.startsWith('/invoices/')) return ['ROLE_ADMIN', 'ROLE_SUPPLIER', 'ROLE_BUYER'].includes(user.role);
+    if (path === '/subscriptions' || path === '/usage-billing' || path === '/seller/billing') return ['ROLE_ADMIN', 'ROLE_SUPPLIER', 'ROLE_BUYER'].includes(user.role);
+    return true;
   }
 
   protected signOut(): void {
-    localStorage.removeItem('prm-access-token');
+    this.authSession.logout();
     void this.router.navigateByUrl('/login');
   }
 }

@@ -1,5 +1,5 @@
 <section class="dashboard">
-  <div class="welcome-row"><div><div class="eyebrow">SATURDAY, DECEMBER 5, 2026 <span class="live-pill"><i></i> LIVE OVERVIEW</span></div><h1>Good morning, Jordan <span>✦</span></h1><p>Here’s what’s happening across your business today.</p></div><button class="primary-button" routerLink="/rfq/create"><span>＋</span> Create an RFQ</button></div>
+  <div class="welcome-row"><div><div class="eyebrow">SATURDAY, DECEMBER 5, 2026 <span class="live-pill"><i></i> LIVE OVERVIEW</span></div><h1>Good morning, {{ firstName() }} <span>✦</span></h1><p>Here’s what’s happening across your business today.</p></div><button class="primary-button" routerLink="/rfq/create"><span>＋</span> Create an RFQ</button></div>
   <div class="kpi-grid">
     @for (card of kpis; track card.label) {
       <article class="kpi-card"><div class="kpi-top"><span>{{ card.label }}</span><span class="kpi-icon" [class]="card.tone">{{ card.icon }}</span></div><div class="kpi-value">{{ card.value }}</div><div class="kpi-foot"><b [class.warn]="card.tone === 'purple'">{{ card.change }}</b><span>{{ card.detail }}</span></div><div class="kpi-spark" [class]="card.tone"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>

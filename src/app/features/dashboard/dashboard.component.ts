@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { EChartsCoreOption } from 'echarts/core';
 import { BarChart } from 'echarts/charts';
@@ -6,6 +6,7 @@ import { GridComponent, TooltipComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
 import * as echarts from 'echarts/core';
 import { NgxEchartsDirective, provideEchartsCore } from 'ngx-echarts';
+import { UserPreferencesService } from '../../core/services/user-preferences.service';
 
 echarts.use([BarChart, GridComponent, TooltipComponent, CanvasRenderer]);
 
@@ -14,9 +15,12 @@ echarts.use([BarChart, GridComponent, TooltipComponent, CanvasRenderer]);
   imports: [RouterLink, NgxEchartsDirective],
   providers: [provideEchartsCore({ echarts })],
   templateUrl: './dashboard.component.html',
-  styleUrl: './dashboard.component.scss'
+  styleUrl: './dashboard.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DashboardComponent {
+  private readonly preferences = inject(UserPreferencesService);
+  protected readonly firstName = computed(() => this.preferences.profile().name.split(/\s+/)[0] || 'there');
   protected readonly kpis = [
     { label: 'Revenue MTD', value: '$284,590', change: '+12.8%', icon: '$', tone: 'orange', detail: 'vs. last month' },
     { label: 'Total orders', value: '1,284', change: '+8.2%', icon: '▤', tone: 'blue', detail: 'vs. last month' },
