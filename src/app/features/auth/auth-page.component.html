@@ -6,8 +6,8 @@
   </section>
   <section class="auth-main"><div class="auth-card">
     @if (mode === 'login') {
-      <div class="form-heading"><span class="form-greeting">LOCAL DEMO · NO API CONNECTED</span><h2>Sign in to PRM</h2><p>Choose a persona or enter its demo username and password.</p></div>
-      <div class="demo-accounts" aria-label="Available demo accounts"><div class="demo-accounts-heading"><b>Demo roles</b><span>Click to fill credentials</span></div>
+      <div class="form-heading"><span class="form-greeting">{{ demoMode ? 'LOCAL DEMO · NO API CONNECTED' : 'SECURE WORKSPACE SIGN-IN' }}</span><h2>Sign in to PRM</h2><p>{{ demoMode ? 'Choose a persona or enter its demo username and password.' : 'Enter the account credentials provided by your organization.' }}</p></div>
+      @if (demoMode) { <div class="demo-accounts" aria-label="Available demo accounts"><div class="demo-accounts-heading"><b>Demo roles</b><span>Click to fill credentials</span></div>
         @for (account of demoAccounts; track account.role) {
           <button type="button" class="demo-account" [class.selected]="username === account.username" (click)="selectDemoAccount(account)" [attr.aria-pressed]="username === account.username">
             <span class="demo-role-icon">{{ account.role === 'ROLE_ADMIN' ? '⚙' : account.role === 'ROLE_SUPPLIER' ? '▣' : account.role === 'ROLE_BUYER' ? '▤' : '⌘' }}</span>
@@ -15,14 +15,13 @@
             @if (account.buyerSegment) { <span class="segment-tag">{{ account.buyerSegment }}</span> }
           </button>
         }
-      </div>
-      <div class="form-divider"><span>or enter a demo account</span></div>
+      </div> }
+      @if (demoMode) { <div class="form-divider"><span>or enter a demo account</span></div> }
       <form (ngSubmit)="submit()"><label for="username">Username<input id="username" name="username" type="text" [(ngModel)]="username" placeholder="admin@prm.demo" autocomplete="username" required /></label><div class="password-label"><label for="password">Password</label><a routerLink="/forgot-password">Forgot password?</a></div><input id="password" name="password" type="password" [(ngModel)]="password" placeholder="Choose a demo role above" autocomplete="current-password" required />
         @if (error()) { <p class="error-message" role="alert">{{ error() }}</p> }
         <button class="submit-button" type="submit" [disabled]="isSubmitting()">{{ isSubmitting() ? 'Signing in…' : 'Sign in' }} <span>→</span></button>
       </form>
-      <p class="demo-note"><i></i> Mock credentials only · Do not use real or reused passwords.</p>
-      <p class="switch-prompt">Need to explore? <a routerLink="/register">View registration demo</a></p>
+      @if (demoMode) { <p class="demo-note"><i></i> Mock credentials only · Do not use real or reused passwords.</p><p class="switch-prompt">Need to explore? <a routerLink="/register">View registration demo</a></p> }
     }
     @if (mode === 'register') {
       <div class="form-heading"><span class="form-greeting">REGISTRATION DEMO</span><h2>Create your account</h2><p>Registration API is not connected in this demo. Sign in with a prepared persona.</p></div>

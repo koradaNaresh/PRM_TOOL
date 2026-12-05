@@ -22,11 +22,18 @@ The `/login` page exposes four **demo-only** accounts. Click an account card to 
 
 These accounts and mock JWTs are hard-coded for local demonstrations only. **Never reuse these passwords or deploy them as production credentials.** Registration, password reset, and RFQ are UI-only/mock workflows.
 
+| Role | Demo access |
+| --- | --- |
+| Platform administrator | All workspace areas, administration, seller, buyer, and engineer tools |
+| Supplier | Seller console, inventory, fulfillment, RFQs, orders, subscriptions, usage, and payouts |
+| Buyer (`B2B`) | Marketplace, cart/checkout, RFQs, orders, invoices, and buyer billing |
+| Engineer (`B2C`) | Parts, relationships, policies, AI assistant, marketplace search, and RFQs |
+
 ## Architecture
 
 - `src/design-system`: master SCSS entry point with design tokens, theme variants, shared component rules, focus mixins, and RTL layout rules.
 - `src/app/core`: API contracts, mock data adapter, interceptors, guards, error handling, models, and cross-cutting infrastructure.
-- `src/app/core/auth`: replaceable `AuthProvider` contract, `MockAuthProvider`, and session state. Switch the `AUTH_PROVIDER` binding in `app.config.ts` to a Spring Boot/OpenAPI implementation for production.
+- `src/app/core/auth`: replaceable `AuthProvider` contract, `MockAuthProvider`, `ApiAuthProvider`, and session state. Switch the `AUTH_PROVIDER` binding in `app.config.ts` to `ApiAuthProvider` for the Spring Boot endpoint at `/api/v1/auth/login`.
 - `src/app/shared`: reserved for reusable design-system components and widgets.
 - `src/app/features`: lazy-loaded dashboard, auth, and reusable workspace feature pages. Route definitions are centralized in `src/app/app.routes.ts` and SSR render policy in `src/app/app.routes.server.ts`.
 - `src/assets/mock-data`: JSON fixtures; `MockResourceApi` loads them with a 500 ms delay and persists local edits in browser storage.
