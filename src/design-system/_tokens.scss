@@ -1,0 +1,69 @@
+$color-brand: #ff6a00;
+$color-brand-strong: #e85d00;
+$color-accent: #1677ff;
+$color-success: #18a058;
+$color-ai: #7a3ff2;
+$color-danger: #e5484d;
+$color-ink: #1f2a37;
+$radius-control: 0.5rem;
+$radius-panel: 0.75rem;
+$shadow-panel: 0 1px 3px rgb(22 34 51 / 5%), 0 8px 24px rgb(22 34 51 / 3%);
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --ds-brand: #{$color-brand};
+  --ds-brand-hover: #{$color-brand-strong};
+  --ds-accent: #{$color-accent};
+  --ds-success: #{$color-success};
+  --ds-ai: #{$color-ai};
+  --ds-danger: #{$color-danger};
+  --ds-ink: #{$color-ink};
+  --ds-canvas: #f7f8fa;
+  --ds-surface: #fff;
+  --ds-surface-raised: #fff;
+  --ds-text: #202939;
+  --ds-text-muted: #788392;
+  --ds-text-subtle: #929ba7;
+  --ds-border: #e9ecf0;
+  --ds-border-strong: #d7dce3;
+  --ds-sidebar: #fff;
+  --ds-sidebar-active: #fff1e9;
+  --ds-sidebar-active-text: #ee6507;
+  --ds-grid-header: #fafbfc;
+  --ds-grid-row: #fff;
+  --ds-grid-row-hover: #fff8f4;
+  --ds-overlay: rgb(17 25 35 / 40%);
+  --ds-focus: 0 0 0 3px rgb(255 106 0 / 20%);
+  --ds-shadow-panel: #{$shadow-panel};
+
+  // Existing components consume these aliases while migrating to semantic tokens.
+  --surface: var(--ds-surface);
+  --canvas: var(--ds-canvas);
+  --text: var(--ds-text);
+  --muted: var(--ds-text-muted);
+  --line: var(--ds-border);
+  --edge: var(--ds-border);
+  --sidebar: var(--ds-sidebar);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --ds-canvas: #111923;
+  --ds-surface: #17202d;
+  --ds-surface-raised: #1b2634;
+  --ds-text: #e8edf4;
+  --ds-text-muted: #bac4d0;
+  --ds-text-subtle: #9ba8b7;
+  --ds-border: #283544;
+  --ds-border-strong: #39495b;
+  --ds-sidebar: #151e2a;
+  --ds-sidebar-active: #382719;
+  --ds-sidebar-active-text: #ff9a54;
+  --ds-grid-header: #1d2937;
+  --ds-grid-row: #17202d;
+  --ds-grid-row-hover: #202c3b;
+  --ds-overlay: rgb(4 9 16 / 68%);
+  --ds-focus: 0 0 0 3px rgb(255 139 69 / 32%);
+  --ds-shadow-panel: 0 1px 3px rgb(0 0 0 / 16%), 0 8px 24px rgb(0 0 0 / 12%);
+}

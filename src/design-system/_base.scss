@@ -1,0 +1,100 @@
+@use './mixins' as mixins;
+
+:root {
+  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--ds-text);
+  background: var(--ds-canvas);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  accent-color: var(--ds-brand);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+  background: var(--ds-canvas);
+}
+
+body {
+  color: var(--ds-text);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+a,
+input,
+select,
+textarea,
+[tabindex]:not([tabindex='-1']) {
+  @include mixins.interactive-surface;
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  color: var(--ds-ink);
+  background: color-mix(in srgb, var(--ds-brand) 24%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ds-brand);
+  outline-offset: 2px;
+}
+
+[data-theme='dark'] .ag-theme-quartz {
+  --ag-background-color: var(--ds-surface);
+  --ag-foreground-color: var(--ds-text);
+  --ag-header-background-color: var(--ds-grid-header);
+  --ag-header-foreground-color: var(--ds-text-muted);
+  --ag-border-color: var(--ds-border);
+  --ag-row-border-color: var(--ds-border);
+  --ag-odd-row-background-color: var(--ds-surface);
+  --ag-row-hover-color: var(--ds-grid-row-hover);
+  --ag-selected-row-background-color: #382719;
+  --ag-checkbox-checked-color: var(--ds-brand);
+}
+
+[data-theme='light'] .ag-theme-quartz,
+:root:not([data-theme='dark']) .ag-theme-quartz {
+  --ag-checkbox-checked-color: var(--ds-brand);
+}
+
+:root {
+  --mat-sys-primary: var(--ds-brand);
+  --mat-sys-on-primary: #fff;
+  --mat-sys-secondary: var(--ds-accent);
+  --mat-sys-error: var(--ds-danger);
+  --mat-sys-surface: var(--ds-surface);
+  --mat-sys-on-surface: var(--ds-text);
+  --mat-sys-outline: var(--ds-border-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

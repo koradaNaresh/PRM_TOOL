@@ -1,0 +1,70 @@
+[dir='rtl'] {
+  direction: rtl;
+  text-align: start;
+
+  .app-frame {
+    direction: rtl;
+  }
+
+  .sidebar {
+    border-right: 0;
+    border-left: 1px solid var(--ds-border);
+  }
+
+  .topbar-actions,
+  .breadcrumbs,
+  .user-row,
+  .workspace-switcher,
+  .nav-link,
+  .quick-action,
+  .activity-row {
+    direction: rtl;
+  }
+
+  .topbar-actions {
+    margin-left: 0;
+    margin-right: auto;
+  }
+
+  .switch-chevron,
+  .user-row .icon-button,
+  .quick-action > i,
+  .bottom-callout a {
+    margin-left: 0;
+    margin-right: auto;
+  }
+
+  .top-user {
+    border-left: 0;
+    border-right: 1px solid var(--ds-border);
+    padding-left: 0;
+    padding-right: 0.875rem;
+  }
+
+  .page-title-row,
+  .panel-head,
+  .data-panel-heading,
+  .grid-toolbar,
+  .rfq-form-actions,
+  .app-footer {
+    direction: rtl;
+  }
+
+  .activity-value {
+    text-align: left;
+  }
+
+  @media (max-width: 760px) {
+    .sidebar {
+      left: auto;
+      right: 0;
+      transform: translateX(102%);
+      border-left: 0;
+      box-shadow: -8px 0 30px rgb(23 32 45 / 8%);
+    }
+
+    .sidebar.sidebar-open {
+      transform: translateX(0);
+    }
+  }
+}

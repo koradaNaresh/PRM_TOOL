@@ -1,0 +1,197 @@
+@use './mixins' as mixins;
+
+.app-frame {
+  min-height: 100vh;
+  color: var(--ds-text);
+  background: var(--ds-canvas);
+  transition: color 180ms ease, background-color 180ms ease;
+}
+
+.sidebar,
+.topbar,
+.app-footer,
+.panel,
+.kpi-card,
+.data-panel,
+.summary-strip,
+.feature-cards > a,
+.rfq-form-card,
+.checkout-card,
+.plan-card,
+.workspace-switcher,
+.help-card {
+  color: var(--ds-text);
+  border-color: var(--ds-border);
+  background-color: var(--ds-surface);
+}
+
+.nav-heading,
+.breadcrumbs,
+.panel-head p,
+.data-panel-heading p,
+.activity-copy > span,
+.activity-value small,
+.quick-action small,
+.summary-strip small {
+  color: var(--ds-text-subtle);
+}
+
+.nav-link.active {
+  color: var(--ds-sidebar-active-text);
+  background-color: var(--ds-sidebar-active);
+}
+
+.nav-link:hover,
+.icon-button:hover,
+.quick-action:hover,
+.feature-cards > a:hover {
+  background-color: var(--ds-grid-row-hover);
+}
+
+.primary-button,
+.submit-button,
+.brand-mark {
+  background-color: var(--ds-brand);
+}
+
+.primary-button:hover,
+.submit-button:hover {
+  background-color: var(--ds-brand-hover);
+}
+
+.workspace-switcher,
+.grid-toolbar,
+.data-panel-heading,
+.grid-footnote,
+.activity-row,
+.quick-action,
+.user-row,
+.app-footer {
+  border-color: var(--ds-border);
+}
+
+.dark-theme {
+  .help-card,
+  .global-search,
+  .outline-button,
+  .select-button,
+  .table-search,
+  .plan-card button,
+  .rfq-fields input,
+  .rfq-fields textarea,
+  .auth-card form input:not([type='checkbox']) {
+    color: var(--ds-text);
+    border-color: var(--ds-border);
+    background-color: var(--ds-surface-raised);
+  }
+
+  .help-card p,
+  .workspace-switcher small,
+  .user-copy small,
+  .grid-footnote,
+  .summary-strip small {
+    color: var(--ds-text-subtle);
+  }
+
+  .auth-shell,
+  .auth-main,
+  .auth-card,
+  .form-divider span {
+    color: var(--ds-text);
+    background-color: var(--ds-canvas);
+  }
+
+  .form-heading h2,
+  .auth-card form label,
+  .password-label label {
+    color: var(--ds-text);
+  }
+
+  .demo-note {
+    color: var(--ds-text-muted);
+    border-color: var(--ds-border);
+    background-color: var(--ds-surface-raised);
+  }
+
+  .bottom-callout {
+    border-color: #41345c;
+    background: #211b30;
+  }
+
+  .chart-wrap,
+  .bar-chart {
+    background-color: transparent;
+  }
+
+  .welcome-row h1,
+  .kpi-value,
+  .pipeline-list b,
+  .activity-copy b,
+  .activity-copy strong,
+  .activity-value b,
+  .quick-action b,
+  .page-title-row h1,
+  .data-panel-heading h2,
+  .panel-head h2,
+  .summary-strip b,
+  .plan-card > b,
+  .checkout-card h2 {
+    color: var(--ds-text);
+  }
+
+  .eyebrow,
+  .kpi-top,
+  .kpi-foot,
+  .pipeline-list > div,
+  .page-title-row p,
+  .plan-card > span,
+  .plan-card > small {
+    color: var(--ds-text-subtle);
+  }
+
+  .activity-row,
+  .quick-action,
+  .summary-strip > div,
+  .grid-footnote,
+  .data-panel-heading,
+  .grid-toolbar {
+    border-color: var(--ds-border);
+  }
+
+  .rfq-fields label,
+  .auth-card form label,
+  .password-label label {
+    color: var(--ds-text-muted);
+  }
+
+  .form-heading p,
+  .auth-legal,
+  .auth-legal a,
+  .story-bottom,
+  .company-logos {
+    color: var(--ds-text-subtle);
+  }
+}
+
+.app-frame.public-route {
+  display: block;
+
+  .sidebar,
+  .topbar,
+  .app-footer {
+    display: none;
+  }
+
+  .main-column {
+    display: block;
+    min-height: 100vh;
+  }
+
+  .page-host {
+    width: 100%;
+    max-width: none;
+    min-height: 100vh;
+    margin: 0;
+    padding: 0;
+  }
+}
