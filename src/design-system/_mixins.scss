@@ -1,0 +1,23 @@
+@use './tokens' as tokens;
+
+@mixin focus-ring($color: tokens.$color-brand) {
+  outline: 0;
+  box-shadow: 0 0 0 3px color-mix(in srgb, $color 20%, transparent);
+}
+
+@mixin panel($padding: 1rem) {
+  padding: $padding;
+  border: 1px solid var(--ds-border);
+  border-radius: 0.625rem;
+  background: var(--ds-surface);
+  color: var(--ds-text);
+  box-shadow: var(--ds-shadow-panel);
+}
+
+@mixin interactive-surface {
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}

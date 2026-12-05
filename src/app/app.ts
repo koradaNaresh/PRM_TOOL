@@ -1,0 +1,112 @@
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { ErrorBoundaryComponent } from './core/error-boundary/error-boundary.component';
+import { UserPreferencesService, UserProfile } from './core/services/user-preferences.service';
+
+export interface NavigationItem {
+  label: string;
+  path: string;
+  icon: string;
+}
+
+export interface NavigationGroup {
+  label: string;
+  items: NavigationItem[];
+}
+
+@Component({
+  selector: 'app-root',
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, ErrorBoundaryComponent, FormsModule],
+  templateUrl: './app.html',
+  styleUrl: './app.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class App {
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+  protected readonly preferences = inject(UserPreferencesService);
+  protected readonly currentUrl = signal('/dashboard');
+  protected readonly menuOpen = signal(false);
+  protected readonly profileMenuOpen = signal(false);
+  protected readonly profileEditing = signal(false);
+  protected readonly profileDraftName = signal('');
+  protected readonly profileDraftOrganization = signal('');
+  protected readonly profile = this.preferences.profile;
+  protected readonly darkMode = computed(() => this.preferences.theme() === 'dark');
+  protected readonly rtl = computed(() => this.preferences.direction() === 'rtl');
+  protected readonly isPublic = computed(() => ['/login', '/register', '/forgot-password'].includes(this.currentUrl()));
+
+  protected readonly navigation: NavigationGroup[] = [
+    { label: 'WORKSPACE', items: [{ label: 'Overview', path: '/dashboard', icon: '◫' }, { label: 'Analytics', path: '/analytics', icon: '▥' }] },
+    { label: 'MARKETPLACE', items: [{ label: 'Discover parts', path: '/storefront', icon: '⌕' }, { label: 'Search', path: '/storefront/search', icon: '⌕' }, { label: 'Requests for quote', path: '/rfq', icon: '◉' }, { label: 'Orders', path: '/orders', icon: '▤' }, { label: 'Invoices', path: '/invoices', icon: '▧' }] },
+    { label: 'RELATIONSHIPS', items: [{ label: 'CRM dashboard', path: '/crm/dashboard', icon: '◌' }, { label: 'Parts catalog', path: '/crm/parts', icon: '▦' }, { label: 'Relationships', path: '/crm/relationships', icon: '⇄' }, { label: 'Policies', path: '/crm/policies', icon: '♧' }, { label: 'AI assistant', path: '/crm/assistant', icon: '✳' }] },
+    { label: 'SELLER CONSOLE', items: [{ label: 'Listings', path: '/seller/listings', icon: '▣' }, { label: 'Inventory', path: '/seller/inventory', icon: '▤' }, { label: 'Fulfillment', path: '/seller/orders', icon: '↗' }, { label: 'Shipping', path: '/seller/shipping', icon: '⇢' }, { label: 'Payouts', path: '/seller/payouts', icon: '＄' }] },
+    { label: 'FINANCE', items: [{ label: 'Billing', path: '/seller/billing', icon: '▧' }, { label: 'Subscriptions', path: '/subscriptions', icon: '⟳' }, { label: 'Usage billing', path: '/usage-billing', icon: '⌁' }] },
+    { label: 'COMMUNICATION', items: [{ label: 'Messages', path: '/messages', icon: '▱' }] },
+    { label: 'ADMINISTRATION', items: [{ label: 'Admin console', path: '/admin', icon: '⚙' }, { label: 'Disputes', path: '/admin/disputes', icon: '⚑' }, { label: 'Moderation', path: '/admin/moderation', icon: '◈' }, { label: 'Platform settings', path: '/admin/platform-settings', icon: '☷' }] }
+  ];
+  private readonly adminPaths = new Set(['/admin', '/admin/disputes', '/admin/moderation', '/admin/platform-settings']);
+
+  constructor() {
+    this.currentUrl.set(this.router.url || '/dashboard');
+    this.router.events.pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd), takeUntilDestroyed(this.destroyRef)).subscribe(event => {
+      this.currentUrl.set(event.urlAfterRedirects);
+      this.menuOpen.set(false);
+      this.profileMenuOpen.set(false);
+    });
+  }
+
+  protected pageTitle(): string {
+    const active = this.navigation.flatMap(group => group.items).find(item => this.currentUrl().startsWith(item.path));
+    return active?.label ?? (this.currentUrl().includes('/product/') ? 'Part details' : 'Overview');
+  }
+
+  protected toggleTheme(): void {
+    this.preferences.toggleTheme();
+  }
+
+  protected toggleDirection(): void {
+    this.preferences.toggleDirection();
+  }
+
+  protected toggleProfileMenu(): void {
+    this.profileMenuOpen.update(open => !open);
+    this.profileEditing.set(false);
+  }
+
+  protected editProfile(): void {
+    this.profileDraftName.set(this.profile().name);
+    this.profileDraftOrganization.set(this.profile().organization);
+    this.profileEditing.set(true);
+  }
+
+  protected saveProfile(): void {
+    this.preferences.setProfile({ name: this.profileDraftName().trim() || this.profile().name, organization: this.profileDraftOrganization().trim() || this.profile().organization });
+    this.profileEditing.set(false);
+  }
+
+  protected displayName(profile: UserProfile): string {
+    return profile.name || profile.email.split('@')[0] || 'PRM User';
+  }
+
+  protected initials(profile: UserProfile): string {
+    return this.displayName(profile).split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join('').toUpperCase();
+  }
+
+  protected roleLabel(role: string): string {
+    return role.replace('ROLE_', '').replaceAll('_', ' ').toLowerCase().replace(/\b\w/g, letter => letter.toUpperCase());
+  }
+
+  protected canAccess(path: string): boolean {
+    if (!this.adminPaths.has(path)) return true;
+    try { return JSON.parse(localStorage.getItem('prm-user') ?? 'null')?.role === 'ROLE_ADMIN'; } catch { return false; }
+  }
+
+  protected signOut(): void {
+    localStorage.removeItem('prm-access-token');
+    void this.router.navigateByUrl('/login');
+  }
+}
