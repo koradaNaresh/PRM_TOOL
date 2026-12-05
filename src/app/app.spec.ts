@@ -3,12 +3,14 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { App } from './app';
 import { routes } from './app.routes';
+import { AUTH_PROVIDER } from './core/auth/auth-provider';
+import { MockAuthProvider } from './core/auth/mock-auth.provider';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes), provideHttpClient()],
+      providers: [provideRouter(routes), provideHttpClient(), { provide: AUTH_PROVIDER, useClass: MockAuthProvider }],
     }).compileComponents();
   });
 

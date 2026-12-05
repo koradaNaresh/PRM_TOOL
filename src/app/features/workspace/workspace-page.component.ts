@@ -2,15 +2,16 @@ import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Router } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AgGridAngular } from 'ag-grid-angular';
-import { ColDef, GridApi, GridReadyEvent } from 'ag-grid-community';
+import { ColDef, ColGroupDef } from 'ag-grid-community';
+import { DataGridComponent } from '../../shared/ag-grid/data-grid.component';
 import { MockResourceApi } from '../../core/api/mock-resource.api';
 import { Subscription } from 'rxjs';
-import { SpreadsheetExportAdapter } from '../../core/api/spreadsheet-export.adapter';
+
+type WorkspaceColumn = ColDef<Record<string, unknown>> | ColGroupDef<Record<string, unknown>>;
 
 @Component({
   selector: 'app-workspace-page',
-  imports: [AgGridAngular, RouterLink, ReactiveFormsModule],
+  imports: [DataGridComponent, RouterLink, ReactiveFormsModule],
   templateUrl: './workspace-page.component.html',
   styleUrls: ['./workspace-page.component.scss', './workspace-page.overrides.scss']
 })
@@ -19,18 +20,15 @@ export class WorkspacePageComponent implements OnInit, OnDestroy {
   private readonly formBuilder = inject(FormBuilder);
   private readonly router = inject(Router);
   private readonly mockApi = inject(MockResourceApi);
-  private readonly spreadsheetExport = inject(SpreadsheetExportAdapter);
   protected title = 'Workspace';
   protected section = 'Workspace';
   protected entity = 'Records';
-  protected readonly query = signal('');
   protected readonly selectedCount = signal(0);
+  protected readonly selectedRecords = signal<Record<string, unknown>[]>([]);
   protected readonly toast = signal('');
-  protected readonly columnsOpen = signal(false);
   protected rfqForm!: ReturnType<FormBuilder['group']>;
-  protected rows: Record<string, unknown>[] = [];
-  protected columns: ColDef[] = [];
-  private gridApi?: GridApi;
+  protected readonly rows = signal<Record<string, unknown>[]>([]);
+  protected columns: WorkspaceColumn[] = [];
   protected readonly defaultColDef: ColDef = { sortable: true, filter: true, resizable: true, editable: true, flex: 1, minWidth: 120 };
 
   private readonly viewCache = new Map<string, Record<string, unknown>[]>();
@@ -51,26 +49,10 @@ export class WorkspacePageComponent implements OnInit, OnDestroy {
     }));
   }
 
-  protected onGridReady(event: GridReadyEvent): void {
-    this.gridApi = event.api;
-    event.api.setGridOption('rowData', this.rows);
-    const saved = localStorage.getItem(`prm-grid-${this.entity.toLowerCase().replaceAll(' ', '-')}`);
-    if (saved) {
-      try { event.api.applyColumnState({ state: JSON.parse(saved), applyOrder: true }); } catch { localStorage.removeItem(`prm-grid-${this.entity.toLowerCase().replaceAll(' ', '-')}`); }
-    }
-  }
-
-  protected onSearch(event: Event): void {
-    const value = (event.target as HTMLInputElement).value;
-    this.query.set(value);
-    this.gridApi?.setGridOption('quickFilterText', value);
-  }
-
   protected addRecord(): void {
     const row = { id: `PRM-${Math.floor(1000 + Math.random() * 8999)}`, name: `New ${this.entity.slice(0, -1)}`, status: 'Draft', owner: 'Jordan Davis', updated: 'Just now' };
-    this.rows = [row, ...this.rows];
-    this.viewCache.set(this.resourceKey(), this.rows);
-    this.gridApi?.applyTransaction({ add: [row], addIndex: 0 });
+    this.rows.update(rows => [row, ...rows]);
+    this.viewCache.set(this.resourceKey(), this.rows());
     this.mockApi.create(this.resourceKey(), row).subscribe(() => this.notify('New record added. Inline edit any cell to update it.'));
   }
 
@@ -82,63 +64,36 @@ export class WorkspacePageComponent implements OnInit, OnDestroy {
   }
 
   protected removeSelected(): void {
-    if (!this.gridApi) return;
-    const selected = this.gridApi.getSelectedRows();
+    const selected = this.selectedRecords();
     if (!selected.length) { this.notify('Select at least one row to remove.'); return; }
-    this.gridApi.applyTransaction({ remove: selected });
-    this.rows = this.rows.filter(row => !selected.includes(row));
-    this.viewCache.set(this.resourceKey(), this.rows);
+    this.rows.update(rows => rows.filter(row => !selected.includes(row)));
+    this.viewCache.set(this.resourceKey(), this.rows());
     selected.forEach(row => this.mockApi.delete(this.resourceKey(), String(row['id'])).subscribe());
     this.selectedCount.set(0);
+    this.selectedRecords.set([]);
     this.notify(`${selected.length} record${selected.length === 1 ? '' : 's'} removed.`);
   }
 
-  protected onSelectionChanged(): void {
-    this.selectedCount.set(this.gridApi?.getSelectedRows().length ?? 0);
+  protected onSelectionChanged(selected: Record<string, unknown>[]): void {
+    this.selectedRecords.set(selected);
+    this.selectedCount.set(selected.length);
   }
 
-  protected saveView(): void {
-    if (!this.gridApi) return;
-    localStorage.setItem(`prm-grid-${this.entity.toLowerCase().replaceAll(' ', '-')}`, JSON.stringify(this.gridApi.getColumnState()));
-    this.notify('Your grid view has been saved.');
-  }
-
-  protected toggleColumns(): void { this.columnsOpen.update(value => !value); }
-
-  protected setColumnVisible(column: ColDef, event: Event): void {
-    if (!column.field || column.field === 'id') return;
-    this.gridApi?.setColumnsVisible([column.field], (event.target as HTMLInputElement).checked);
-  }
-
-  protected isColumnVisible(column: ColDef): boolean {
-    if (column.field === 'id') return true;
-    return this.gridApi?.getColumnState().find(state => state.colId === column.field)?.hide !== true;
-  }
-
-  protected exportCsv(): void {
-    this.gridApi?.exportDataAsCsv({ fileName: `prm-${this.entity.toLowerCase().replaceAll(' ', '-')}.csv` });
-  }
-
-  protected exportExcel(): void {
-    if (!this.gridApi) return;
-    const records = Array.from({ length: this.gridApi.getDisplayedRowCount() }, (_, index) => this.gridApi?.getDisplayedRowAtIndex(index)?.data).filter(Boolean);
-    this.spreadsheetExport.download(records as Record<string, unknown>[], `prm-${this.entity.toLowerCase().replaceAll(' ', '-')}.xlsx`);
-  }
-
-  protected onCellValueChanged(event: { data: Record<string, unknown> }): void {
-    const id = String(event.data['id'] ?? '');
+  protected onCellValueChanged(data: Record<string, unknown>): void {
+    const id = String(data['id'] ?? '');
     if (id) {
-      this.viewCache.set(this.resourceKey(), [...this.rows]);
-      this.mockApi.update(this.resourceKey(), id, event.data).subscribe();
+      this.viewCache.set(this.resourceKey(), [...this.rows()]);
+      this.mockApi.update(this.resourceKey(), id, data).subscribe();
     }
   }
 
   private loadRows(): void {
+    this.selectedRecords.set([]);
+    this.selectedCount.set(0);
     this.columns = this.buildColumns();
-    this.rows = this.buildRows();
-    this.mockApi.list(this.resourceKey(), this.viewCache.get(this.resourceKey()) ?? this.rows).subscribe(response => {
-      this.rows = response.data;
-      this.gridApi?.setGridOption('rowData', this.rows);
+    this.rows.set(this.buildRows());
+    this.mockApi.list(this.resourceKey(), this.viewCache.get(this.resourceKey()) ?? this.rows()).subscribe(response => {
+      this.rows.set(response.data);
     });
   }
 
@@ -162,15 +117,21 @@ export class WorkspacePageComponent implements OnInit, OnDestroy {
     return 'analytics';
   }
 
-  private buildColumns(): ColDef[] {
+  private buildColumns(): WorkspaceColumn[] {
     const title = this.entity;
     return [
-      { field: 'id', headerName: 'ID', minWidth: 115, maxWidth: 140, checkboxSelection: true, headerCheckboxSelection: true, editable: false },
-      { field: 'name', headerName: title.endsWith('s') ? title.slice(0, -1) : title, minWidth: 190 },
-      { field: 'status', minWidth: 125, cellClassRules: { 'status-active': "value === 'Active' || value === 'Delivered' || value === 'Paid'", 'status-pending': "value === 'Pending' || value === 'In review' || value === 'Processing'", 'status-alert': "value === 'Open' || value === 'Low stock' || value === 'Unread'" } },
-      { field: 'owner', headerName: 'Owner', minWidth: 140 },
-      { field: 'amount', headerName: 'Amount', minWidth: 120, valueFormatter: (params: { value: number }) => params.value ? `$${Number(params.value).toLocaleString()}` : '—' },
-      { field: 'updated', headerName: 'Last updated', minWidth: 130 }
+      { headerName: 'Record', groupId: 'record', marryChildren: true, children: [
+        { field: 'id', headerName: 'ID', minWidth: 115, maxWidth: 140, editable: false },
+        { field: 'name', headerName: title.endsWith('s') ? title.slice(0, -1) : title, minWidth: 190 }
+      ] },
+      { headerName: 'Workflow', groupId: 'workflow', marryChildren: true, children: [
+        { field: 'status', minWidth: 125, cellClassRules: { 'status-active': "value === 'Active' || value === 'Delivered' || value === 'Paid'", 'status-pending': "value === 'Pending' || value === 'In review' || value === 'Processing'", 'status-alert': "value === 'Open' || value === 'Low stock' || value === 'Unread'" } },
+        { field: 'owner', headerName: 'Owner', minWidth: 140 }
+      ] },
+      { headerName: 'Commercial & activity', groupId: 'commercial', marryChildren: true, children: [
+        { field: 'amount', headerName: 'Amount', minWidth: 120, valueFormatter: (params: { value: number }) => params.value ? `$${Number(params.value).toLocaleString()}` : '—' },
+        { field: 'updated', headerName: 'Last updated', minWidth: 130 }
+      ] }
     ];
   }
 

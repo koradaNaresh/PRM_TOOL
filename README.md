@@ -11,12 +11,22 @@ An Angular 21 standalone workspace for marketplace operations, supplier relation
 - Cypress E2E: start the app, then `npm run test:e2e`
 - Lint / format: `npm run lint` / `npm run format`
 
-The local demo sign-in email is prefilled at `/login`; enter any nonempty mock password to enter the workspace. It uses a mock JWT only. Do not enter real credentials. Registration, recovery, and RFQ are workflow prototypes and do not send external requests.
+The `/login` page exposes four **demo-only** accounts. Click an account card to fill its username and password, then sign in:
+
+| Persona | Username | Password |
+| --- | --- | --- |
+| Platform administrator | `admin@prm.demo` | `PRMAdmin!2026` |
+| Supplier | `supplier@prm.demo` | `PRMSupplier!2026` |
+| B2B OEM buyer | `buyer@prm.demo` | `PRMBuyer!2026` |
+| Design engineer / B2C maker | `engineer@prm.demo` | `PRMEngineer!2026` |
+
+These accounts and mock JWTs are hard-coded for local demonstrations only. **Never reuse these passwords or deploy them as production credentials.** Registration, password reset, and RFQ are UI-only/mock workflows.
 
 ## Architecture
 
 - `src/design-system`: master SCSS entry point with design tokens, theme variants, shared component rules, focus mixins, and RTL layout rules.
 - `src/app/core`: API contracts, mock data adapter, interceptors, guards, error handling, models, and cross-cutting infrastructure.
+- `src/app/core/auth`: replaceable `AuthProvider` contract, `MockAuthProvider`, and session state. Switch the `AUTH_PROVIDER` binding in `app.config.ts` to a Spring Boot/OpenAPI implementation for production.
 - `src/app/shared`: reserved for reusable design-system components and widgets.
 - `src/app/features`: lazy-loaded dashboard, auth, and reusable workspace feature pages. Route definitions are centralized in `src/app/app.routes.ts` and SSR render policy in `src/app/app.routes.server.ts`.
 - `src/assets/mock-data`: JSON fixtures; `MockResourceApi` loads them with a 500 ms delay and persists local edits in browser storage.
@@ -30,14 +40,16 @@ The workspace enables standalone routing and hydration infrastructure. Browser-d
 - Responsive shell with breadcrumb title, collapsible mobile drawer, notifications, theme toggle, and workspace profile actions.
 - Centralized light/dark theme tokens and persistent user-controlled LTR/RTL direction, including mirrored mobile navigation.
 - User-specific profile details (display name, email, organization, and role) with editable display name/organization saved to browser storage.
+- Four deck-aligned access roles: `ROLE_ADMIN`, `ROLE_SUPPLIER`, `ROLE_BUYER`, and `ROLE_ENGINEER`. B2B and B2C are buyer persona segments on the profile, not separate authorization roles. Route guards and menu visibility enforce role access in the demo.
 - Dashboard KPIs, pipeline, recent activity, quick links, and ECharts revenue trend.
 - Reusable AG Grid workspace pages with sorting, filtering, pagination, multi-selection, inline editing, CSV and XLSX export, saved column order, mock create/update/delete, and 500 ms API latency.
+- Reusable `DataGridComponent` for shared table behavior: grouped headers, dynamic visibility, frozen columns, CSV/XLSX/PDF downloads, pagination, row selection, saved column state, and a selected-row master/detail panel. Apply it to feature routes with row data, grouped column definitions, and a stable grid key.
 - Reactive RFQ creation, demo login/registration/recovery, role guard, auth guard, mock token handling, HTTP interceptor, global error overlay, and JSON mock datasets.
 - Angular Material/CDK, Bootstrap 5, AG Grid Community, ngx-echarts, RxJS, Jasmine/Karma, Cypress, ESLint, and Prettier dependencies.
 
 ## Important production notes
 
-- Mock authentication and role checks are UX scaffolding only. Enforce all permissions and tenant boundaries in the future backend.
-- Native AG Grid Excel export and enterprise row grouping require a commercial AG Grid Enterprise license. Current XLSX export uses an isolated Open XML adapter built on `fflate`; saved column state and CSV export work with Community.
+- Mock authentication, local-storage JWTs, demo passwords, and client-side role checks are UX scaffolding only. Replace the provider and enforce all permissions and tenant boundaries in the future backend; do not treat these demo credentials as secrets or production auth.
+- Native AG Grid row grouping, pivot mode, and Enterprise master/detail require a commercial AG Grid Enterprise license. The shared component shows clearly marked Enterprise gates by default. Licensed deployments can provide registered Enterprise modules through `extraModules` and set `enterpriseFeatures`; do not enable that flag without the corresponding license/modules. The current master/detail panel, pinned columns, sorting, filtering, CSV, custom XLSX (`fflate`), and PDF (`jsPDF`) work with Community.
 - No payment, payout, KYC, email, supplier integration, or external data call is performed by this mock application.
 - Review `npm audit` before deployment. Cloud-specific deployment configuration and real environment secrets are intentionally not provisioned.

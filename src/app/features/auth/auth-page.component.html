@@ -1,5 +1,38 @@
-<div class="auth-shell"><section class="auth-story"><a class="auth-brand" routerLink="/dashboard"><span class="brand-mark">p</span><span>prm</span></a><div class="story-copy"><div class="story-chip"><span>✦</span> THE PARTNER COMMERCE PLATFORM</div><h1>Build stronger<br /><em>business</em> relationships.</h1><p>One connected workspace to source smarter, sell faster, and grow together.</p><div class="story-stats"><div><b>24k+</b><span>verified parts</span></div><i></i><div><b>1,200+</b><span>trusted suppliers</span></div><i></i><div><b>99.9%</b><span>platform uptime</span></div></div></div><div class="story-bottom"><span>Trusted by teams building what’s next</span><div class="company-logos"><b>◈ northstar</b><b>APEX</b><b>◉ VERTEX</b></div></div><div class="story-orb orb-one"></div><div class="story-orb orb-two"></div></section><section class="auth-main"><div class="auth-card">
-@if (mode === 'login') {<div class="form-heading"><span class="form-greeting">WELCOME BACK</span><h2>Sign in to PRM</h2><p>Enter your details to access your workspace.</p></div><button class="sso-button" type="button" (click)="submit()"><span class="microsoft-mark">▦</span> Continue with Microsoft</button><div class="form-divider"><span>or continue with email</span></div><form (ngSubmit)="submit()"><label>Email address<input name="email" type="email" [(ngModel)]="email" placeholder="you@company.com" autocomplete="email" required /></label><div class="password-label"><label for="password">Password</label><a routerLink="/forgot-password">Forgot password?</a></div><input id="password" name="password" type="password" [(ngModel)]="password" placeholder="Enter your password" autocomplete="current-password" required /><label class="remember"><input type="checkbox" checked /> Keep me signed in</label>@if(error()){<p class="error-message">{{ error() }}</p>}<button class="submit-button" type="submit">Sign in <span>→</span></button></form><p class="switch-prompt">New to PRM? <a routerLink="/register">Create an account</a></p><p class="demo-note"><i></i> Demo mode · Use the pre-filled credentials to explore</p>}
-@if (mode === 'register') {<div class="form-heading"><span class="form-greeting">GET STARTED</span><h2>Create your account</h2><p>Start building your partner network today.</p></div><form (ngSubmit)="submit()"><label>Work email<input name="email" type="email" [(ngModel)]="email" placeholder="you@company.com" required /></label><label>Company name<input name="company" [(ngModel)]="company" placeholder="Acme Industries" required /></label><label>Password<input name="password" type="password" [(ngModel)]="password" placeholder="At least 8 characters" required /></label><button class="submit-button" type="submit">Create account <span>→</span></button></form><p class="switch-prompt">Already have an account? <a routerLink="/login">Sign in</a></p>}
-@if (mode === 'forgot') {<div class="form-heading"><span class="form-greeting">ACCOUNT RECOVERY</span><h2>Reset your password</h2><p>Enter your email and we’ll send you a reset link.</p></div>@if (submitted()) {<div class="success-box">✓ &nbsp; If an account exists for {{ email }}, a reset link is on its way.</div>}@else {<form (ngSubmit)="submit()"><label>Email address<input name="email" type="email" [(ngModel)]="email" placeholder="you@company.com" required /></label><button class="submit-button" type="submit">Send reset link <span>→</span></button></form>}<p class="switch-prompt"><a routerLink="/login">← Back to sign in</a></p>}
-</div><div class="auth-legal">© 2025 PRM Inc. <span><a routerLink="/login">Privacy</a> · <a routerLink="/login">Terms</a> · English (US) ⌄</span></div></section></div>
+<div class="auth-shell">
+  <section class="auth-story">
+    <a class="auth-brand" routerLink="/dashboard"><span class="brand-mark">p</span><span>prm</span></a>
+    <div class="story-copy"><div class="story-chip"><span>✦</span> PART RELATIONSHIP MANAGER</div><h1>Build stronger<br /><em>business</em> relationships.</h1><p>Connect part relationships, sourcing, suppliers, and billing in one role-aware workspace.</p><div class="story-stats"><div><b>4</b><span>demo personas</span></div><i></i><div><b>4</b><span>billing models</span></div><i></i><div><b>1</b><span>connected workspace</span></div></div></div>
+    <div class="story-bottom"><span>Demo roles reflect the supplied PRM lifecycle plan</span><div class="company-logos"><b>SUPPLIER</b><b>OEM BUYER</b><b>ENGINEER</b></div></div><div class="story-orb orb-one"></div><div class="story-orb orb-two"></div>
+  </section>
+  <section class="auth-main"><div class="auth-card">
+    @if (mode === 'login') {
+      <div class="form-heading"><span class="form-greeting">LOCAL DEMO · NO API CONNECTED</span><h2>Sign in to PRM</h2><p>Choose a persona or enter its demo username and password.</p></div>
+      <div class="demo-accounts" aria-label="Available demo accounts"><div class="demo-accounts-heading"><b>Demo roles</b><span>Click to fill credentials</span></div>
+        @for (account of demoAccounts; track account.role) {
+          <button type="button" class="demo-account" [class.selected]="username === account.username" (click)="selectDemoAccount(account)" [attr.aria-pressed]="username === account.username">
+            <span class="demo-role-icon">{{ account.role === 'ROLE_ADMIN' ? '⚙' : account.role === 'ROLE_SUPPLIER' ? '▣' : account.role === 'ROLE_BUYER' ? '▤' : '⌘' }}</span>
+            <span class="demo-account-copy"><b>{{ account.persona }}</b><small>{{ account.username }}</small><small class="demo-password">Password: {{ account.password }}</small></span>
+            @if (account.buyerSegment) { <span class="segment-tag">{{ account.buyerSegment }}</span> }
+          </button>
+        }
+      </div>
+      <div class="form-divider"><span>or enter a demo account</span></div>
+      <form (ngSubmit)="submit()"><label for="username">Username<input id="username" name="username" type="text" [(ngModel)]="username" placeholder="admin@prm.demo" autocomplete="username" required /></label><div class="password-label"><label for="password">Password</label><a routerLink="/forgot-password">Forgot password?</a></div><input id="password" name="password" type="password" [(ngModel)]="password" placeholder="Choose a demo role above" autocomplete="current-password" required />
+        @if (error()) { <p class="error-message" role="alert">{{ error() }}</p> }
+        <button class="submit-button" type="submit" [disabled]="isSubmitting()">{{ isSubmitting() ? 'Signing in…' : 'Sign in' }} <span>→</span></button>
+      </form>
+      <p class="demo-note"><i></i> Mock credentials only · Do not use real or reused passwords.</p>
+      <p class="switch-prompt">Need to explore? <a routerLink="/register">View registration demo</a></p>
+    }
+    @if (mode === 'register') {
+      <div class="form-heading"><span class="form-greeting">REGISTRATION DEMO</span><h2>Create your account</h2><p>Registration API is not connected in this demo. Sign in with a prepared persona.</p></div>
+      <div class="success-box">Choose one of the four demo accounts to preview the supplier, OEM buyer, engineer, and administrator experiences.</div>
+      <p class="switch-prompt"><a routerLink="/login">← Back to demo sign in</a></p>
+    }
+    @if (mode === 'forgot') {
+      <div class="form-heading"><span class="form-greeting">ACCOUNT RECOVERY DEMO</span><h2>Reset your password</h2><p>Password recovery is not connected to an email service in this local demo.</p></div>
+      <div class="success-box">No reset email was sent. Use the demo credentials shown on the sign-in screen.</div>
+      <p class="switch-prompt"><a routerLink="/login">← Back to demo sign in</a></p>
+    }
+  </div><div class="auth-legal">© 2026 PRM Demo <span>Local mock auth · No real credentials</span></div></section>
+</div>

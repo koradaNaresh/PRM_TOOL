@@ -1,0 +1,55 @@
+<section class="prm-grid-shell" [attr.aria-label]="gridKey() + ' data table'">
+  <div class="grid-toolbar">
+    <label class="grid-search"><span aria-hidden="true">⌕</span><input type="search" [value]="query()" (input)="onSearch($event)" [placeholder]="'Search ' + gridKey().toLowerCase() + '…'" [attr.aria-label]="'Search ' + gridKey()" /></label>
+    <div class="grid-toolbar-actions">
+      @if (selectedCount()) { <span class="selection-count">{{ selectedCount() }} selected</span> }
+      <button class="grid-tool" type="button" (click)="toggleColumnMenu()" [attr.aria-expanded]="columnsMenuOpen()">☷ <span>Columns</span></button>
+      <button class="grid-tool" type="button" (click)="saveView()" title="Save column order, visibility, and frozen columns">▤ <span>Save view</span></button>
+      <button class="grid-tool export-csv" type="button" (click)="exportCsv()">↓ <span>CSV</span></button>
+      <button class="grid-tool export-xlsx" type="button" (click)="exportExcel()">↓ <span>Excel</span></button>
+      <button class="grid-tool export-pdf" type="button" (click)="exportPdf()">↓ <span>PDF</span></button>
+      <span class="toolbar-divider" aria-hidden="true"></span>
+      <button class="grid-tool feature-tool" type="button" [class.active]="detailsOpen()" (click)="toggleEnterpriseFeature('master-detail')" title="Show a selected record's details">▤ <span>Details</span></button>
+      <button class="grid-tool feature-tool" type="button" [class.active]="groupingMode()" (click)="toggleEnterpriseFeature('grouping')" [attr.aria-label]="enterpriseFeatures() ? 'Toggle row grouping' : 'Row grouping requires AG Grid Enterprise'" title="Row grouping is an AG Grid Enterprise feature">⊞ <span>Group</span>@if (!enterpriseFeatures()) { <small>PRO</small> }</button>
+      <button class="grid-tool feature-tool" type="button" [class.active]="pivotMode()" (click)="toggleEnterpriseFeature('pivot')" [attr.aria-label]="enterpriseFeatures() ? 'Toggle pivot mode' : 'Pivot mode requires AG Grid Enterprise'" title="Pivot mode is an AG Grid Enterprise feature">▦ <span>Pivot</span>@if (!enterpriseFeatures()) { <small>PRO</small> }</button>
+    </div>
+  </div>
+
+  @if (columnsMenuOpen()) {
+    <div class="column-menu" role="group" aria-label="Show, hide, or freeze columns">
+      @for (column of leafColumns(); track $index) {
+        @if (column.field || column.colId) {
+          <div class="column-option"><label><input type="checkbox" [checked]="isColumnVisible(column)" (change)="setColumnVisible(column, $event)" />{{ columnLabel(column) }}</label><button type="button" class="pin-button" [class.pinned]="isColumnPinned(column)" (click)="toggleFrozenColumn(column)" [attr.aria-label]="(isColumnPinned(column) ? 'Unfreeze ' : 'Freeze ') + columnLabel(column)" [title]="isColumnPinned(column) ? 'Unfreeze column' : 'Freeze column to the leading edge'">⌖</button></div>
+      }
+      }
+    </div>
+  }
+
+  <div class="grid-frame">
+    <ag-grid-angular
+      class="ag-theme-quartz prm-data-grid"
+      [rowData]="rowData()"
+      [columnDefs]="columnDefs()"
+      [defaultColDef]="activeDefaultColDef()"
+      [gridOptions]="gridOptions"
+      [modules]="modules"
+      [enableRtl]="isRtl()"
+      [paginationPageSize]="pageSize()"
+      [paginationPageSizeSelector]="[8, 15, 30]"
+      (gridReady)="onGridReady($event)"
+      (selectionChanged)="onSelection($event)"
+      (cellValueChanged)="onCellEdit($event)"
+      (rowClicked)="onRowClicked($event)"
+    ></ag-grid-angular>
+  </div>
+
+  @if (detailsOpen() && detailRecord(); as record) {
+    <section class="master-detail-panel" aria-live="polite" aria-label="Selected record details">
+      <div class="detail-heading"><div><span class="detail-kicker">MASTER · DETAIL</span><h3>{{ record['name'] ?? record['id'] ?? 'Record details' }}</h3></div><button type="button" class="close-detail" (click)="closeDetails()" aria-label="Close detail panel">×</button></div>
+      <dl class="detail-fields">@for (entry of detailEntries(record); track entry[0]) { <div><dt>{{ entry[0] }}</dt><dd>{{ entry[1] }}</dd></div> }</dl>
+    </section>
+  }
+
+  <div class="grid-statusbar"><span>{{ rowData().length | number }} total rows · Sort and filter from the headers</span><span>Community grid <i></i></span></div>
+  @if (notice()) { <div class="grid-notice" role="status">{{ notice() }} <button type="button" (click)="notice.set('')" aria-label="Dismiss message">×</button></div> }
+</section>
