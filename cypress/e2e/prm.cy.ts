@@ -11,6 +11,27 @@ describe('PRM core user flows', () => {
     cy.contains('h1', 'Search').should('be.visible');
   });
 
+  it('opens the walkthrough marketplace, billing, lifecycle, and profile templates', () => {
+    cy.visit('/login');
+    cy.get('.demo-account').first().click();
+    cy.get('button[type="submit"]').click();
+    cy.contains('h1', 'Good morning').should('be.visible');
+
+    cy.visit('/profile');
+    cy.get('.template-choice').eq(1).click();
+    cy.get('html').should('have.attr', 'data-template', 'marketplace');
+
+    const routes = ['/onboarding', '/storefront', '/storefront/search', '/storefront/bom', '/storefront/compare', '/rfq/create', '/rfq/quotes', '/cart', '/checkout', '/orders/PRM-1042', '/orders/disputes', '/invoices/INV-2208', '/subscriptions', '/usage-billing', '/marketplace/split-payout'];
+    routes.forEach(route => {
+      cy.visit(route);
+      cy.get('main.page-host').should('be.visible');
+    });
+
+    cy.visit('/profile');
+    cy.get('.template-choice').eq(0).click();
+    cy.get('html').should('have.attr', 'data-template', 'crm');
+  });
+
   it('keeps the workspace usable on a mobile viewport', () => {
     cy.viewport(390, 844);
     cy.visit('/login');
@@ -26,7 +47,7 @@ describe('PRM core user flows', () => {
     cy.get('.demo-account').first().click();
     cy.get('button[type="submit"]').click();
     cy.contains('h1', 'Good morning, Jordan').should('be.visible');
-    cy.contains('a.nav-link', 'Parts catalog').click();
+    cy.contains('a.nav-link', 'Parts').click();
     cy.contains('.prm-data-grid .ag-row', 'Industrial pressure sensor').should('be.visible');
     cy.get('.grid-search input').type('pressure sensor');
     cy.get('.prm-data-grid .ag-row').should('contain.text', 'Industrial pressure sensor');
@@ -59,11 +80,40 @@ describe('PRM core user flows', () => {
     cy.contains('a.nav-link', 'Admin console').should('not.exist');
     cy.contains('a.nav-link', 'Listings').should('not.exist');
     cy.window().then(browser => {
-      expect(browser.localStorage.getItem('prm-access-token')).to.exist;
+      expect(browser.localStorage.getItem('prm-access-token')).to.not.equal(null);
       expect(JSON.parse(browser.localStorage.getItem('prm-user') ?? '{}').role).to.equal('ROLE_BUYER');
     });
     cy.visit('/cart');
-    cy.contains('h1', 'Shopping cart').should('be.visible');
+    cy.contains('h1', 'Your cart').should('be.visible');
+  });
+
+  it('opens profile preferences and persists complete appearance presets', () => {
+    cy.visit('/login');
+    cy.get('.demo-account').first().click();
+    cy.get('button[type="submit"]').click();
+    cy.url().should('include', '/dashboard');
+    cy.get('button.top-user').should('be.visible').click();
+    cy.contains('a.profile-menu-item', 'Profile & appearance').click();
+    cy.contains('h1', 'Personalize your workspace').should('be.visible');
+    cy.contains('button.choice-card', 'Midnight').click();
+    cy.contains('button.choice-card', 'Enterprise blue').click();
+    cy.contains('button.choice-card', 'Tahoma').click();
+    cy.contains('button.choice-card', 'Compact').click();
+    cy.contains('button.choice-card', 'Minimal').click();
+    cy.contains('button.choice-card', 'RTL').click();
+    cy.window().then(browser => {
+      expect(browser.document.documentElement.getAttribute('data-theme')).to.equal('midnight');
+      expect(browser.document.documentElement.getAttribute('data-accent')).to.equal('enterprise-blue');
+      expect(browser.document.documentElement.getAttribute('data-font')).to.equal('tahoma');
+      expect(browser.document.documentElement.getAttribute('data-density')).to.equal('compact');
+      expect(browser.document.documentElement.getAttribute('data-template')).to.equal('minimal');
+      expect(browser.document.documentElement.getAttribute('dir')).to.equal('rtl');
+    });
+    cy.reload();
+    cy.window().then(browser => {
+      expect(browser.document.documentElement.getAttribute('data-theme')).to.equal('midnight');
+      expect(browser.document.documentElement.getAttribute('dir')).to.equal('rtl');
+    });
   });
 
   it('limits engineer navigation while preserving CRM and sourcing access', () => {
@@ -75,6 +125,6 @@ describe('PRM core user flows', () => {
     cy.contains('h1', 'Good morning, Mia').should('be.visible');
     cy.contains('a.nav-link', 'Policies').should('be.visible');
     cy.contains('a.nav-link', 'Listings').should('not.exist');
-    cy.contains('a.nav-link', 'Search').should('be.visible');
+    cy.contains('a.nav-link', 'Relationships').should('be.visible');
   });
 });

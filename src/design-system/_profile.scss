@@ -178,6 +178,15 @@
   text-align: start;
 }
 
+.appearance-link {
+  text-decoration: none;
+
+  b {
+    margin-left: auto;
+    color: var(--ds-brand);
+  }
+}
+
 @media (max-width: 760px) {
   .theme-toggle {
     display: grid !important;

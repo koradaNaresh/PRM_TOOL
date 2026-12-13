@@ -11,6 +11,15 @@ An Angular 21 standalone workspace for marketplace operations, supplier relation
 - Cypress E2E: start the app, then `npm run test:e2e`
 - Lint / format: `npm run lint` / `npm run format`
 
+## Deploy to Vercel
+
+1. Push this repository to GitHub.
+2. In Vercel, choose **Add New → Project**, import `koradaNaresh/PRM_TOOL`, and leave the root directory as `./`.
+3. Vercel uses the included `vercel.json` to install dependencies, run the production build, publish `dist/prm/browser`, and route direct links (such as `/login`) to the Angular app.
+4. Choose **Deploy**. No environment variables are required for this mock-data demo.
+
+The deployment serves the browser app; it does not deploy a backend. Authentication and data remain demo-only and browser-based. Do not use the published demo credentials or mock authorization for real users or production data.
+
 The `/login` page exposes four **demo-only** accounts. Click an account card to fill its username and password, then sign in:
 
 | Persona | Username | Password |
@@ -22,11 +31,18 @@ The `/login` page exposes four **demo-only** accounts. Click an account card to 
 
 These accounts and mock JWTs are hard-coded for local demonstrations only. **Never reuse these passwords or deploy them as production credentials.** Registration, password reset, and RFQ are UI-only/mock workflows.
 
+| Role | Demo access |
+| --- | --- |
+| Platform administrator | All workspace areas, administration, seller, buyer, and engineer tools |
+| Supplier | Seller console, inventory, fulfillment, RFQs, orders, subscriptions, usage, and payouts |
+| Buyer (`B2B`) | Marketplace, cart/checkout, RFQs, orders, invoices, and buyer billing |
+| Engineer (`B2C`) | Parts, relationships, policies, AI assistant, marketplace search, and RFQs |
+
 ## Architecture
 
 - `src/design-system`: master SCSS entry point with design tokens, theme variants, shared component rules, focus mixins, and RTL layout rules.
 - `src/app/core`: API contracts, mock data adapter, interceptors, guards, error handling, models, and cross-cutting infrastructure.
-- `src/app/core/auth`: replaceable `AuthProvider` contract, `MockAuthProvider`, and session state. Switch the `AUTH_PROVIDER` binding in `app.config.ts` to a Spring Boot/OpenAPI implementation for production.
+- `src/app/core/auth`: replaceable `AuthProvider` contract, `MockAuthProvider`, `ApiAuthProvider`, and session state. Switch the `AUTH_PROVIDER` binding in `app.config.ts` to `ApiAuthProvider` for the Spring Boot endpoint at `/api/v1/auth/login`.
 - `src/app/shared`: reserved for reusable design-system components and widgets.
 - `src/app/features`: lazy-loaded dashboard, auth, and reusable workspace feature pages. Route definitions are centralized in `src/app/app.routes.ts` and SSR render policy in `src/app/app.routes.server.ts`.
 - `src/assets/mock-data`: JSON fixtures; `MockResourceApi` loads them with a 500 ms delay and persists local edits in browser storage.
@@ -38,8 +54,8 @@ The workspace enables standalone routing and hydration infrastructure. Browser-d
 
 - Navigation for marketplace, RFQs, cart/checkout, orders, invoices, CRM, seller console, admin, messaging, usage, subscriptions, and analytics.
 - Responsive shell with breadcrumb title, collapsible mobile drawer, notifications, theme toggle, and workspace profile actions.
-- Centralized light/dark theme tokens and persistent user-controlled LTR/RTL direction, including mirrored mobile navigation.
-- User-specific profile details (display name, email, organization, and role) with editable display name/organization saved to browser storage.
+- Centralized appearance presets on `/profile`: Light, Dark, and Midnight themes; Trade Orange, Enterprise Blue, AI Violet, and Graphite accents; Inter, Segoe UI, Arial, and Tahoma fonts; Comfortable or Compact density; CRM, Marketplace, or Minimal templates; and persistent LTR/RTL direction.
+- User-specific profile details (display name, email, organization, and role) with editable display name/organization and appearance choices saved in browser storage.
 - Four deck-aligned access roles: `ROLE_ADMIN`, `ROLE_SUPPLIER`, `ROLE_BUYER`, and `ROLE_ENGINEER`. B2B and B2C are buyer persona segments on the profile, not separate authorization roles. Route guards and menu visibility enforce role access in the demo.
 - Dashboard KPIs, pipeline, recent activity, quick links, and ECharts revenue trend.
 - Reusable AG Grid workspace pages with sorting, filtering, pagination, multi-selection, inline editing, CSV and XLSX export, saved column order, mock create/update/delete, and 500 ms API latency.
@@ -52,4 +68,4 @@ The workspace enables standalone routing and hydration infrastructure. Browser-d
 - Mock authentication, local-storage JWTs, demo passwords, and client-side role checks are UX scaffolding only. Replace the provider and enforce all permissions and tenant boundaries in the future backend; do not treat these demo credentials as secrets or production auth.
 - Native AG Grid row grouping, pivot mode, and Enterprise master/detail require a commercial AG Grid Enterprise license. The shared component shows clearly marked Enterprise gates by default. Licensed deployments can provide registered Enterprise modules through `extraModules` and set `enterpriseFeatures`; do not enable that flag without the corresponding license/modules. The current master/detail panel, pinned columns, sorting, filtering, CSV, custom XLSX (`fflate`), and PDF (`jsPDF`) work with Community.
 - No payment, payout, KYC, email, supplier integration, or external data call is performed by this mock application.
-- Review `npm audit` before deployment. Cloud-specific deployment configuration and real environment secrets are intentionally not provisioned.
+- Review `npm audit` before deployment. Real environment secrets and production backend services are not provisioned.

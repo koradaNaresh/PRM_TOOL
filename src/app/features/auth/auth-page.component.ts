@@ -24,6 +24,7 @@ export class AuthPageComponent implements OnInit {
   protected readonly submitted = signal(false);
   protected readonly isSubmitting = signal(false);
   protected readonly demoAccounts = this.authSession.demoAccounts;
+  protected readonly demoMode = this.demoAccounts.length > 0;
 
   ngOnInit(): void {
     this.route.data.subscribe(data => this.mode = (data['mode'] as 'login' | 'register' | 'forgot') ?? 'login');

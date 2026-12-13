@@ -1,8 +1,12 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
 
-export type ColorTheme = 'light' | 'dark';
+export type ColorTheme = 'light' | 'dark' | 'midnight';
 export type TextDirection = 'ltr' | 'rtl';
+export type AccentPreset = 'trade-orange' | 'enterprise-blue' | 'ai-violet' | 'graphite';
+export type FontPreset = 'inter' | 'segoe' | 'arial' | 'tahoma';
+export type DensityPreset = 'comfortable' | 'compact';
+export type TemplatePreset = 'crm' | 'marketplace' | 'minimal';
 export type WorkspaceRole = 'ROLE_ADMIN' | 'ROLE_SUPPLIER' | 'ROLE_BUYER' | 'ROLE_ENGINEER';
 
 export interface UserProfile {
@@ -30,6 +34,10 @@ export class UserPreferencesService {
 
   readonly theme = signal<ColorTheme>('light');
   readonly direction = signal<TextDirection>('ltr');
+  readonly accent = signal<AccentPreset>('trade-orange');
+  readonly font = signal<FontPreset>('inter');
+  readonly density = signal<DensityPreset>('comfortable');
+  readonly template = signal<TemplatePreset>('crm');
   readonly profile = signal<UserProfile>(DEFAULT_PROFILE);
 
   constructor() {
@@ -44,7 +52,31 @@ export class UserPreferencesService {
   }
 
   toggleTheme(): void {
-    this.setTheme(this.theme() === 'dark' ? 'light' : 'dark');
+    this.setTheme(this.theme() === 'light' ? 'dark' : 'light');
+  }
+
+  setAccent(accent: AccentPreset): void {
+    this.accent.set(accent);
+    this.applyDocumentSettings();
+    this.persist();
+  }
+
+  setFont(font: FontPreset): void {
+    this.font.set(font);
+    this.applyDocumentSettings();
+    this.persist();
+  }
+
+  setDensity(density: DensityPreset): void {
+    this.density.set(density);
+    this.applyDocumentSettings();
+    this.persist();
+  }
+
+  setTemplate(template: TemplatePreset): void {
+    this.template.set(template);
+    this.applyDocumentSettings();
+    this.persist();
   }
 
   setDirection(direction: TextDirection): void {
@@ -69,23 +101,39 @@ export class UserPreferencesService {
   }
 
   private restore(): void {
-    const preferences = this.readJson<{ theme?: ColorTheme; direction?: TextDirection }>(this.storageKey);
+    const preferences = this.readJson<{ theme?: ColorTheme; direction?: TextDirection; accent?: AccentPreset; font?: FontPreset; density?: DensityPreset; template?: TemplatePreset }>(this.storageKey);
     const storedProfile = this.readJson<Partial<UserProfile>>('prm-user');
-    if (preferences?.theme === 'dark' || preferences?.theme === 'light') this.theme.set(preferences.theme);
+    if (preferences?.theme === 'dark' || preferences?.theme === 'light' || preferences?.theme === 'midnight') this.theme.set(preferences.theme);
     if (preferences?.direction === 'rtl' || preferences?.direction === 'ltr') this.direction.set(preferences.direction);
+    if (preferences?.accent) this.accent.set(preferences.accent);
+    if (preferences?.font) this.font.set(preferences.font);
+    if (preferences?.density) this.density.set(preferences.density);
+    if (preferences?.template) this.template.set(preferences.template);
     if (storedProfile) this.profile.update(current => ({ ...current, ...storedProfile }));
     this.applyDocumentSettings();
   }
 
   private applyDocumentSettings(): void {
     if (!this.browser) return;
-    this.document.documentElement.setAttribute('data-theme', this.theme());
-    this.document.documentElement.setAttribute('dir', this.direction());
+    const root = this.document.documentElement;
+    root.setAttribute('data-theme', this.theme());
+    root.setAttribute('data-accent', this.accent());
+    root.setAttribute('data-font', this.font());
+    root.setAttribute('data-density', this.density());
+    root.setAttribute('data-template', this.template());
+    root.setAttribute('dir', this.direction());
   }
 
   private persist(): void {
     if (!this.browser) return;
-    this.document.defaultView?.localStorage.setItem(this.storageKey, JSON.stringify({ theme: this.theme(), direction: this.direction() }));
+    this.document.defaultView?.localStorage.setItem(this.storageKey, JSON.stringify({
+      theme: this.theme(),
+      direction: this.direction(),
+      accent: this.accent(),
+      font: this.font(),
+      density: this.density(),
+      template: this.template()
+    }));
   }
 
   private persistProfile(): void {

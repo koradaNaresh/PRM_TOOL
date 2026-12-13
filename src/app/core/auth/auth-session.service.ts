@@ -28,7 +28,9 @@ export class AuthSessionService {
 
   isAuthenticated(): boolean {
     if (!this.browser) return false;
-    return !!this.document.defaultView?.localStorage.getItem('prm-access-token') && this.readStoredUser() !== null;
+    const token = this.document.defaultView?.localStorage.getItem('prm-access-token');
+    const user = this.readStoredUser();
+    return !!token && !!user && this.isCurrentMockToken(token, user);
   }
 
   hasRole(roles: readonly string[]): boolean {
@@ -63,9 +65,20 @@ export class AuthSessionService {
       const value = this.document.defaultView?.localStorage.getItem('prm-user');
       if (!value) return null;
       const parsed = JSON.parse(value) as UserProfile;
-      return parsed && typeof parsed.role === 'string' && typeof parsed.email === 'string' ? parsed : null;
+      const validRoles = ['ROLE_ADMIN', 'ROLE_SUPPLIER', 'ROLE_BUYER', 'ROLE_ENGINEER'];
+      return parsed && validRoles.includes(parsed.role) && typeof parsed.email === 'string' ? parsed : null;
     } catch {
       return null;
+    }
+  }
+
+  private isCurrentMockToken(token: string, user: UserProfile): boolean {
+    if (!token.startsWith('mock.jwt.')) return true;
+    try {
+      const claims = JSON.parse(atob(token.slice('mock.jwt.'.length))) as { sub?: string; role?: string; exp?: number; mock?: boolean };
+      return claims.mock === true && claims.sub === user.id && claims.role === user.role && typeof claims.exp === 'number' && claims.exp > Date.now();
+    } catch {
+      return false;
     }
   }
 }
