@@ -44,7 +44,9 @@ These accounts and mock JWTs are hard-coded for local demonstrations only. **Nev
 - `src/app/core`: API contracts, mock data adapter, interceptors, guards, error handling, models, and cross-cutting infrastructure.
 - `src/app/core/auth`: replaceable `AuthProvider` contract, `MockAuthProvider`, `ApiAuthProvider`, and session state. Switch the `AUTH_PROVIDER` binding in `app.config.ts` to `ApiAuthProvider` for the Spring Boot endpoint at `/api/v1/auth/login`.
 - `src/app/shared`: reserved for reusable design-system components and widgets.
-- `src/app/features`: lazy-loaded dashboard, auth, and reusable workspace feature pages. Route definitions are centralized in `src/app/app.routes.ts` and SSR render policy in `src/app/app.routes.server.ts`.
+- `src/app/features`: lazy-loaded dashboard, auth, profile, onboarding, marketplace, commerce, CRM/workspace, and reusable feature pages.
+- `src/app/features/marketplace`: storefront home, search, part detail, supplier, BOM explorer, and compare screens derived from the PRM UI walkthrough.
+- `src/app/features/commerce`: RFQ, quotes, cart, checkout, order lifecycle, invoice, dispute, subscription, usage, and split-payout screens. Route definitions are centralized in `src/app/app.routes.ts` and SSR render policy in `src/app/app.routes.server.ts`.
 - `src/assets/mock-data`: JSON fixtures; `MockResourceApi` loads them with a 500 ms delay and persists local edits in browser storage.
 - `cypress/e2e`: core user journey and mobile navigation smoke tests.
 
@@ -52,7 +54,8 @@ The workspace enables standalone routing and hydration infrastructure. Browser-d
 
 ## Included capabilities
 
-- Navigation for marketplace, RFQs, cart/checkout, orders, invoices, CRM, seller console, admin, messaging, usage, subscriptions, and analytics.
+- Navigation for onboarding/KYC, marketplace, RFQs, cart/checkout, orders, invoices, CRM, seller console, admin, messaging, usage, subscriptions, disputes, payouts, and analytics.
+- Walkthrough pages 6–30 are implemented for business verification, supplier profiles, storefront discovery/search/detail, BOM/compare, RFQ/quotes, cart/checkout, subscriptions, usage, split payouts, order lifecycle, invoice, and disputes.
 - Responsive shell with breadcrumb title, collapsible mobile drawer, notifications, theme toggle, and workspace profile actions.
 - Centralized appearance presets on `/profile`: Light, Dark, and Midnight themes; Trade Orange, Enterprise Blue, AI Violet, and Graphite accents; Inter, Segoe UI, Arial, and Tahoma fonts; Comfortable or Compact density; CRM, Marketplace, or Minimal templates; and persistent LTR/RTL direction.
 - User-specific profile details (display name, email, organization, and role) with editable display name/organization and appearance choices saved in browser storage.
