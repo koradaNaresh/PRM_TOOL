@@ -11,6 +11,15 @@ An Angular 21 standalone workspace for marketplace operations, supplier relation
 - Cypress E2E: start the app, then `npm run test:e2e`
 - Lint / format: `npm run lint` / `npm run format`
 
+## Deploy to Vercel
+
+1. Push this repository to GitHub.
+2. In Vercel, choose **Add New → Project**, import `koradaNaresh/PRM_TOOL`, and leave the root directory as `./`.
+3. Vercel uses the included `vercel.json` to install dependencies, run the production build, publish `dist/prm/browser`, and route direct links (such as `/login`) to the Angular app.
+4. Choose **Deploy**. No environment variables are required for this mock-data demo.
+
+The deployment serves the browser app; it does not deploy a backend. Authentication and data remain demo-only and browser-based. Do not use the published demo credentials or mock authorization for real users or production data.
+
 The `/login` page exposes four **demo-only** accounts. Click an account card to fill its username and password, then sign in:
 
 | Persona | Username | Password |
@@ -59,4 +68,4 @@ The workspace enables standalone routing and hydration infrastructure. Browser-d
 - Mock authentication, local-storage JWTs, demo passwords, and client-side role checks are UX scaffolding only. Replace the provider and enforce all permissions and tenant boundaries in the future backend; do not treat these demo credentials as secrets or production auth.
 - Native AG Grid row grouping, pivot mode, and Enterprise master/detail require a commercial AG Grid Enterprise license. The shared component shows clearly marked Enterprise gates by default. Licensed deployments can provide registered Enterprise modules through `extraModules` and set `enterpriseFeatures`; do not enable that flag without the corresponding license/modules. The current master/detail panel, pinned columns, sorting, filtering, CSV, custom XLSX (`fflate`), and PDF (`jsPDF`) work with Community.
 - No payment, payout, KYC, email, supplier integration, or external data call is performed by this mock application.
-- Review `npm audit` before deployment. Cloud-specific deployment configuration and real environment secrets are intentionally not provisioned.
+- Review `npm audit` before deployment. Real environment secrets and production backend services are not provisioned.
