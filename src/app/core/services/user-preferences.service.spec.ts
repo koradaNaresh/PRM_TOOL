@@ -8,14 +8,39 @@ describe('UserPreferencesService', () => {
     TestBed.configureTestingModule({});
   });
 
-  it('persists theme and text direction and applies them to the document', () => {
+  it('persists appearance presets and applies them to the document', () => {
+    const preferences = TestBed.inject(UserPreferencesService);
+    preferences.setTheme('midnight');
+    preferences.setDirection('rtl');
+    preferences.setAccent('enterprise-blue');
+    preferences.setFont('segoe');
+    preferences.setDensity('compact');
+    preferences.setTemplate('crm');
+
+    expect(document.documentElement.getAttribute('data-theme')).toBe('midnight');
+    expect(document.documentElement.getAttribute('dir')).toBe('rtl');
+    expect(document.documentElement.getAttribute('data-accent')).toBe('enterprise-blue');
+    expect(document.documentElement.getAttribute('data-font')).toBe('segoe');
+
+    const saved = JSON.parse(localStorage.getItem('prm-user-preferences') ?? '{}');
+    expect(saved.theme).toBe('midnight');
+    expect(saved.direction).toBe('rtl');
+    expect(saved.accent).toBe('enterprise-blue');
+    expect(saved.density).toBe('compact');
+    expect(saved.template).toBe('crm');
+  });
+
+  it('restores the saved appearance presets on a new service instance', () => {
     const preferences = TestBed.inject(UserPreferencesService);
     preferences.setTheme('dark');
-    preferences.setDirection('rtl');
+    preferences.setAccent('ai-violet');
+    preferences.setFont('arial');
+    preferences.setDensity('compact');
+    preferences.setTemplate('marketplace');
 
-    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
-    expect(document.documentElement.getAttribute('dir')).toBe('rtl');
-    expect(JSON.parse(localStorage.getItem('prm-user-preferences') ?? '{}')).toEqual({ theme: 'dark', direction: 'rtl' });
+    expect(document.documentElement.getAttribute('data-template')).toBe('marketplace');
+    expect(document.documentElement.getAttribute('data-density')).toBe('compact');
+    expect(document.documentElement.getAttribute('data-font')).toBe('arial');
   });
 
   it("updates and persists the current user's display profile", () => {

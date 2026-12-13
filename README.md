@@ -45,8 +45,8 @@ The workspace enables standalone routing and hydration infrastructure. Browser-d
 
 - Navigation for marketplace, RFQs, cart/checkout, orders, invoices, CRM, seller console, admin, messaging, usage, subscriptions, and analytics.
 - Responsive shell with breadcrumb title, collapsible mobile drawer, notifications, theme toggle, and workspace profile actions.
-- Centralized light/dark theme tokens and persistent user-controlled LTR/RTL direction, including mirrored mobile navigation.
-- User-specific profile details (display name, email, organization, and role) with editable display name/organization saved to browser storage.
+- Centralized appearance presets on `/profile`: Light, Dark, and Midnight themes; Trade Orange, Enterprise Blue, AI Violet, and Graphite accents; Inter, Segoe UI, Arial, and Tahoma fonts; Comfortable or Compact density; CRM, Marketplace, or Minimal templates; and persistent LTR/RTL direction.
+- User-specific profile details (display name, email, organization, and role) with editable display name/organization and appearance choices saved in browser storage.
 - Four deck-aligned access roles: `ROLE_ADMIN`, `ROLE_SUPPLIER`, `ROLE_BUYER`, and `ROLE_ENGINEER`. B2B and B2C are buyer persona segments on the profile, not separate authorization roles. Route guards and menu visibility enforce role access in the demo.
 - Dashboard KPIs, pipeline, recent activity, quick links, and ECharts revenue trend.
 - Reusable AG Grid workspace pages with sorting, filtering, pagination, multi-selection, inline editing, CSV and XLSX export, saved column order, mock create/update/delete, and 500 ms API latency.

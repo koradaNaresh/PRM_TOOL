@@ -1,7 +1,7 @@
 @use './mixins' as mixins;
 
 :root {
-  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: var(--ds-font-family, Inter, 'Segoe UI', sans-serif);
   color: var(--ds-text);
   background: var(--ds-canvas);
   font-synthesis: none;
@@ -86,6 +86,31 @@ a {
   --mat-sys-surface: var(--ds-surface);
   --mat-sys-on-surface: var(--ds-text);
   --mat-sys-outline: var(--ds-border-strong);
+}
+
+[data-theme='midnight'] .app-frame,
+[data-theme='midnight'] .profile-page,
+[data-theme='dark'] .app-frame,
+[data-theme='dark'] .profile-page {
+  background: var(--ds-canvas);
+  color: var(--ds-text);
+}
+
+[data-template='marketplace'] .part-card,
+[data-template='marketplace'] .product-card,
+[data-template='marketplace'] .panel,
+[data-template='marketplace'] .kpi-card,
+[data-template='marketplace'] .data-panel {
+  border-radius: 2px;
+}
+
+[data-template='minimal'] .panel,
+[data-template='minimal'] .kpi-card,
+[data-template='minimal'] .data-panel,
+[data-template='minimal'] .profile-summary,
+[data-template='minimal'] .preference-section {
+  border-radius: 4px;
+  box-shadow: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

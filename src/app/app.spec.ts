@@ -24,7 +24,7 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.brand-copy')?.textContent).toContain('prm');
+    expect(compiled.querySelector('.brand-copy')?.textContent).toContain('PRM Console');
     expect(compiled.querySelector('router-outlet')).toBeTruthy();
   });
 });

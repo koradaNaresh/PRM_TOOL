@@ -1,5 +1,72 @@
 @use './mixins' as mixins;
 
+[data-density='compact'] .panel,
+[data-density='compact'] .kpi-card,
+[data-density='compact'] .data-panel,
+[data-density='compact'] .summary-strip,
+[data-density='compact'] .workspace-page,
+[data-density='compact'] .dashboard {
+  --ds-panel-padding: 12px;
+}
+
+[data-template='marketplace'] .app-frame {
+  --ds-radius-panel: 2px;
+}
+
+[data-template='minimal'] .app-frame {
+  --ds-radius-panel: 4px;
+}
+
+.console-context {
+  display: grid;
+  gap: 0.16rem;
+  min-width: 0;
+
+  span {
+    color: var(--ds-text-subtle);
+    font-size: 0.52rem;
+    font-weight: 800;
+    letter-spacing: 0.11em;
+  }
+
+  b {
+    color: var(--ds-text);
+    font-size: 0.78rem;
+  }
+}
+
+.status-active,
+.status-pending,
+.status-alert,
+.status-draft,
+.status-released {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding-inline: 0.45rem;
+  border-radius: 999px;
+  font-size: 0.58rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.status-active,
+.status-released {
+  color: #13743d;
+  background: #e8f7ef;
+}
+
+.status-pending,
+.status-draft {
+  color: #69510a;
+  background: #fff4d6;
+}
+
+.status-alert {
+  color: #ae2f32;
+  background: #fdebec;
+}
+
 .app-frame {
   min-height: 100vh;
   color: var(--ds-text);

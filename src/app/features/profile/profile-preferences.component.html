@@ -1,0 +1,33 @@
+<section class="profile-page">
+  <header class="profile-header">
+    <div><span class="profile-eyebrow">PROFILE SETTINGS</span><h1>Personalize your workspace</h1><p>Choose the way PRM looks, feels, and fits your work.</p></div>
+    <a class="back-link" routerLink="/dashboard">← Back to dashboard</a>
+  </header>
+
+  <div class="profile-layout">
+    <aside class="profile-summary">
+      <div class="profile-avatar">{{ initials() }}</div>
+      <h2>{{ profile().name }}</h2>
+      <p>{{ profile().email }}</p>
+      <span class="role-badge">{{ roleLabel() }}</span>
+      <dl><div><dt>Organization</dt><dd>{{ profile().organization }}</dd></div><div><dt>Workspace</dt><dd>Helix Gearworks</dd></div></dl>
+    </aside>
+
+    <div class="preference-content">
+      <section class="preference-section"><div class="section-heading"><span>01</span><div><h2>Profile information</h2><p>Your identity shown throughout PRM.</p></div></div><div class="profile-form"><label>Display name<input [ngModel]="name()" (ngModelChange)="name.set($event)" placeholder="Your name" /></label><label>Organization<input [ngModel]="organization()" (ngModelChange)="organization.set($event)" placeholder="Organization name" /></label><button type="button" class="primary-save" (click)="saveProfile()">Save profile</button></div></section>
+
+      <section class="preference-section"><div class="section-heading"><span>02</span><div><h2>Theme</h2><p>Set the workspace color mode.</p></div></div><div class="choice-grid theme-grid">@for (item of themes; track item.value) { <button type="button" class="choice-card theme-choice" [class.selected]="preferences.theme() === item.value" (click)="setTheme(item.value)"><span class="theme-swatch" [style.background]="item.swatch"><i></i><i></i></span><span>{{ item.label }}</span><b>✓</b></button> }</div></section>
+
+      <section class="preference-section"><div class="section-heading"><span>03</span><div><h2>Accent color</h2><p>Change links, actions, selections, and status emphasis.</p></div></div><div class="choice-grid accent-grid">@for (item of accents; track item.value) { <button type="button" class="choice-card accent-choice" [class.selected]="preferences.accent() === item.value" (click)="setAccent(item.value)"><span class="accent-swatch" [style.background]="item.color"></span><span>{{ item.label }}</span><b>✓</b></button> }</div></section>
+
+      <section class="preference-section"><div class="section-heading"><span>04</span><div><h2>Font</h2><p>Choose the typeface used across the workspace.</p></div></div><div class="choice-grid font-grid">@for (item of fonts; track item.value) { <button type="button" class="choice-card font-choice" [class.selected]="preferences.font() === item.value" (click)="setFont(item.value)"><span class="font-sample" [attr.data-font]="item.value">{{ item.sample }}</span><span>{{ item.label }}</span><b>✓</b></button> }</div></section>
+
+      <section class="preference-section"><div class="section-heading"><span>05</span><div><h2>Layout & density</h2><p>Balance compact data with reading space.</p></div></div><div class="choice-grid density-grid">@for (item of densities; track item.value) { <button type="button" class="choice-card density-choice" [class.selected]="preferences.density() === item.value" (click)="setDensity(item.value)"><span class="density-preview"><i></i><i></i><i></i></span><span><b>{{ item.label }}</b><small>{{ item.description }}</small></span><strong>✓</strong></button> }</div></section>
+
+      <section class="preference-section"><div class="section-heading"><span>06</span><div><h2>Application template</h2><p>Switch the overall visual structure.</p></div></div><div class="choice-grid template-grid">@for (item of templates; track item.value) { <button type="button" class="choice-card template-choice" [class.selected]="preferences.template() === item.value" (click)="setTemplate(item.value)"><span class="template-preview" [attr.data-template]="item.value"><i></i><b></b><em></em></span><span><b>{{ item.label }}</b><small>{{ item.description }}</small></span><strong>✓</strong></button> }</div></section>
+
+      <section class="preference-section"><div class="section-heading"><span>07</span><div><h2>Text direction</h2><p>Support left-to-right or right-to-left reading.</p></div></div><div class="choice-grid direction-grid"><button type="button" class="choice-card direction-choice" [class.selected]="preferences.direction() === 'ltr'" (click)="setDirection('ltr')"><span class="direction-preview ltr-preview"><i></i><i></i><i></i></span><span><b>LTR</b><small>Left to right</small></span><strong>✓</strong></button><button type="button" class="choice-card direction-choice" [class.selected]="preferences.direction() === 'rtl'" (click)="setDirection('rtl')"><span class="direction-preview rtl-preview"><i></i><i></i><i></i></span><span><b>RTL</b><small>Right to left</small></span><strong>✓</strong></button></div></section>
+    </div>
+  </div>
+  @if (saved()) { <div class="saved-toast" role="status">✓ Profile information saved</div> }
+</section>
