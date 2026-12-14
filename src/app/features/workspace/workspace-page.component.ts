@@ -120,18 +120,19 @@ export class WorkspacePageComponent implements OnInit, OnDestroy {
   private buildColumns(): WorkspaceColumn[] {
     const title = this.entity;
     return [
-      { headerName: 'Record', groupId: 'record', marryChildren: true, children: [
-        { field: 'id', headerName: 'ID', minWidth: 115, maxWidth: 140, editable: false },
-        { field: 'name', headerName: title.endsWith('s') ? title.slice(0, -1) : title, minWidth: 190 }
-      ] },
-      { headerName: 'Workflow', groupId: 'workflow', marryChildren: true, children: [
-        { field: 'status', minWidth: 125, cellClassRules: { 'status-active': "value === 'Active' || value === 'Delivered' || value === 'Paid'", 'status-pending': "value === 'Pending' || value === 'In review' || value === 'Processing'", 'status-alert': "value === 'Open' || value === 'Low stock' || value === 'Unread'" } },
-        { field: 'owner', headerName: 'Owner', minWidth: 140 }
-      ] },
-      { headerName: 'Commercial & activity', groupId: 'commercial', marryChildren: true, children: [
-        { field: 'amount', headerName: 'Amount', minWidth: 120, valueFormatter: (params: { value: number }) => params.value ? `$${Number(params.value).toLocaleString()}` : '—' },
-        { field: 'updated', headerName: 'Last updated', minWidth: 130 }
-      ] }
+      { field: 'id', headerName: 'ID', minWidth: 115, maxWidth: 140, editable: false },
+      { field: 'name', headerName: title.endsWith('s') ? title.slice(0, -1) : title, minWidth: 190 },
+      { field: 'status', headerName: 'Status', minWidth: 125, cellRenderer: (params: { value: unknown }) => {
+        const value = String(params.value ?? '');
+        const tone = ['Active', 'Delivered', 'Paid'].includes(value) ? 'active'
+          : ['Pending', 'In review', 'Processing'].includes(value) ? 'pending'
+          : ['Open', 'Low stock', 'Unread'].includes(value) ? 'alert'
+          : 'draft';
+        return `<span class="status-${tone}">${value}</span>`;
+      } },
+      { field: 'owner', headerName: 'Owner', minWidth: 140 },
+      { field: 'amount', headerName: 'Amount', minWidth: 120, valueFormatter: (params: { value: number }) => params.value ? `$${Number(params.value).toLocaleString()}` : '—' },
+      { field: 'updated', headerName: 'Last updated', minWidth: 130 }
     ];
   }
 

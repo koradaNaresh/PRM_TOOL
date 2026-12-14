@@ -20,3 +20,230 @@
 [data-density='compact'] .data-panel { padding:12px; }
 [data-density='comfortable'] .page-host { padding-top:29px; }
 [dir='rtl'] .app-frame.template-crm .nav-link.active { border-left:0; border-right:3px solid var(--ds-brand); }
+
+.app-frame.template-crm {
+  .brand-mark,
+  .nav-count,
+  .notification-button i {
+    background: var(--ds-brand);
+  }
+
+  .workspace-avatar,
+  .help-icon {
+    color: var(--ds-brand);
+    background: color-mix(in srgb, var(--ds-brand) 10%, var(--ds-surface));
+  }
+
+  .help-card a,
+  .nav-link.active {
+    color: var(--ds-brand);
+  }
+
+  .nav-link.active {
+    background: color-mix(in srgb, var(--ds-brand) 9%, var(--ds-surface));
+  }
+
+  .global-search,
+  .top-user {
+    background: var(--ds-surface);
+  }
+}
+
+.app-frame.template-crm {
+  --sidebar-width: 254px;
+
+  .sidebar {
+    width: var(--sidebar-width);
+    flex-basis: var(--sidebar-width);
+    padding: 20px 16px 12px;
+  }
+
+  .brand {
+    margin: 0 5px 20px;
+  }
+
+  .brand-mark {
+    border-radius: 8px;
+    background: #4f7df3;
+    box-shadow: 0 5px 12px rgb(79 125 243 / 20%);
+  }
+
+  .workspace-switcher {
+    height: 58px;
+    border-radius: 8px;
+    background: var(--ds-surface);
+  }
+
+  .nav-heading {
+    margin-bottom: 5px;
+  }
+
+  .nav-group {
+    margin-bottom: 12px;
+  }
+
+  .nav-link {
+    height: 36px;
+    border-radius: 7px;
+    color: #78859a;
+  }
+
+  .nav-link.active {
+    background: #edf3ff;
+    color: #4f7df3;
+  }
+
+  .nav-icon {
+    font-size: 14px;
+  }
+
+  .topbar {
+    height: 68px;
+    box-shadow: 0 1px 0 rgb(22 34 51 / 2%);
+  }
+
+  .console-context {
+    min-width: 180px;
+  }
+
+  .console-context span {
+    font-size: 8px;
+  }
+
+  .console-context b {
+    font-size: 13px;
+  }
+
+  .global-search {
+    height: 38px;
+    width: 248px;
+  }
+
+  .page-host {
+    max-width: 1500px;
+  }
+
+  .profile-menu {
+    position: absolute;
+    right: 28px;
+    top: 58px;
+    width: 280px;
+    z-index: 50;
+    padding: 10px;
+    border: 1px solid var(--ds-border);
+    border-radius: 10px;
+    background: var(--ds-surface);
+    box-shadow: 0 18px 45px rgb(22 34 51 / 16%);
+  }
+
+  .profile-menu-heading,
+  .profile-details,
+  .profile-editor,
+  .profile-menu-item {
+    display: flex;
+  }
+
+  .profile-menu-heading {
+    align-items: center;
+    gap: 9px;
+    padding: 8px 8px 12px;
+    border-bottom: 1px solid var(--ds-border);
+  }
+
+  .profile-menu-heading div {
+    display: grid;
+    gap: 3px;
+  }
+
+  .profile-menu-heading b {
+    font-size: 11px;
+  }
+
+  .profile-menu-heading small {
+    color: var(--ds-text-subtle);
+    font-size: 9px;
+  }
+
+  .profile-avatar-large {
+    width: 38px;
+    height: 38px;
+  }
+
+  .profile-details {
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 8px;
+    color: var(--ds-text-subtle);
+    font-size: 9px;
+  }
+
+  .profile-editor {
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 8px;
+  }
+
+  .profile-editor label {
+    display: grid;
+    gap: 5px;
+    color: var(--ds-text-muted);
+    font-size: 9px;
+  }
+
+  .profile-editor input {
+    height: 36px;
+    border: 1px solid var(--ds-border);
+    border-radius: 6px;
+    padding: 0 9px;
+    color: var(--ds-text);
+    background: var(--ds-surface-raised);
+  }
+
+  .profile-save,
+  .profile-menu-item {
+    border: 0;
+  }
+
+  .profile-save {
+    height: 34px;
+    border-radius: 6px;
+    color: #fff;
+    background: var(--ds-brand);
+    font-size: 9px;
+    font-weight: 750;
+  }
+
+  .profile-menu-item {
+    width: 100%;
+    align-items: center;
+    gap: 9px;
+    height: 38px;
+    padding: 0 8px;
+    border-radius: 6px;
+    color: var(--ds-text);
+    background: transparent;
+    text-decoration: none;
+    font-size: 10px;
+    cursor: pointer;
+  }
+
+  .profile-menu-item:hover {
+    background: var(--ds-grid-row-hover);
+  }
+
+  .profile-menu-item b {
+    margin-left: auto;
+  }
+
+  .sign-out-item {
+    color: var(--ds-danger);
+  }
+
+  .topbar-actions {
+    position: relative;
+  }
+
+  .top-user {
+    height: 38px;
+  }
+}
