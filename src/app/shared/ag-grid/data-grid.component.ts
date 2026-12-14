@@ -41,7 +41,7 @@ export class DataGridComponent implements OnDestroy {
   readonly pageSize = input(10);
   readonly enterpriseFeatures = input(false);
   readonly extraModules = input<Module[]>([]);
-  readonly defaultColDef = input<ColDef<Record<string, unknown>>>({ sortable: true, filter: true, floatingFilter: true, resizable: true, editable: true, minWidth: 120, flex: 1 });
+  readonly defaultColDef = input<ColDef<Record<string, unknown>>>({ sortable: true, filter: true, floatingFilter: false, resizable: true, editable: true, minWidth: 120, flex: 1 });
 
   readonly gridReady = output<GridReadyEvent<Record<string, unknown>>>();
   readonly selectionChanged = output<Record<string, unknown>[]>();

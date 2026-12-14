@@ -32,7 +32,7 @@ export class ProfilePreferencesComponent {
   ];
 
   protected readonly accents: { value: AccentPreset; label: string; color: string }[] = [
-    { value: 'trade-orange', label: 'Trade orange', color: '#ff6a00' },
+    { value: 'trade-orange', label: 'Clientra blue', color: '#4f7df3' },
     { value: 'enterprise-blue', label: 'Enterprise blue', color: '#1677ff' },
     { value: 'ai-violet', label: 'AI violet', color: '#7a3ff2' },
     { value: 'graphite', label: 'Graphite', color: '#1f2a37' }

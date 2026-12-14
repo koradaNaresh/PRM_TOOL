@@ -1,6 +1,6 @@
-$color-brand: #ff6a00;
-$color-brand-strong: #e85d00;
-$color-accent: #1677ff;
+$color-brand: #4f7df3;
+$color-brand-strong: #3f6edc;
+$color-accent: #4f7df3;
 $color-success: #18a058;
 $color-ai: #7a3ff2;
 $color-danger: #e5484d;
@@ -19,7 +19,7 @@ $shadow-panel: 0 1px 3px rgb(22 34 51 / 5%), 0 8px 24px rgb(22 34 51 / 3%);
   --ds-ai: #{$color-ai};
   --ds-danger: #{$color-danger};
   --ds-ink: #{$color-ink};
-  --ds-canvas: #f7f8fa;
+  --ds-canvas: #f4f7fb;
   --ds-surface: #fff;
   --ds-surface-raised: #fff;
   --ds-text: #202939;
@@ -27,12 +27,12 @@ $shadow-panel: 0 1px 3px rgb(22 34 51 / 5%), 0 8px 24px rgb(22 34 51 / 3%);
   --ds-text-subtle: #929ba7;
   --ds-border: #e9ecf0;
   --ds-border-strong: #d7dce3;
-  --ds-sidebar: #fff;
-  --ds-sidebar-active: #fff1e9;
-  --ds-sidebar-active-text: #ee6507;
+  --ds-sidebar: #f8fafc;
+  --ds-sidebar-active: #edf3ff;
+  --ds-sidebar-active-text: #3f6edc;
   --ds-grid-header: #fafbfc;
   --ds-grid-row: #fff;
-  --ds-grid-row-hover: #fff8f4;
+  --ds-grid-row-hover: #f3f7ff;
   --ds-overlay: rgb(17 25 35 / 40%);
   --ds-focus: 0 0 0 3px rgb(255 106 0 / 20%);
   --ds-shadow-panel: #{$shadow-panel};
@@ -53,6 +53,14 @@ $shadow-panel: 0 1px 3px rgb(22 34 51 / 5%), 0 8px 24px rgb(22 34 51 / 3%);
   --ds-sidebar-active: #edf4ff;
   --ds-sidebar-active-text: #096dd9;
   --ds-focus: 0 0 0 3px rgb(22 119 255 / 20%);
+}
+
+[data-accent='trade-orange'] {
+  --ds-brand: #4f7df3;
+  --ds-brand-hover: #3f6edc;
+  --ds-sidebar-active: #edf3ff;
+  --ds-sidebar-active-text: #3f6edc;
+  --ds-focus: 0 0 0 3px rgb(79 125 243 / 20%);
 }
 
 [data-accent='ai-violet'] {
