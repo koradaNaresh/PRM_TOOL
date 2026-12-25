@@ -14,6 +14,7 @@ describe('UserPreferencesService', () => {
     preferences.setDirection('rtl');
     preferences.setAccent('enterprise-blue');
     preferences.setFont('segoe');
+    preferences.setTextSize('large');
     preferences.setDensity('compact');
     preferences.setTemplate('crm');
 
@@ -21,6 +22,7 @@ describe('UserPreferencesService', () => {
     expect(document.documentElement.getAttribute('dir')).toBe('rtl');
     expect(document.documentElement.getAttribute('data-accent')).toBe('enterprise-blue');
     expect(document.documentElement.getAttribute('data-font')).toBe('segoe');
+    expect(document.documentElement.getAttribute('data-font-size')).toBe('large');
 
     const saved = JSON.parse(localStorage.getItem('prm-user-preferences') ?? '{}');
     expect(saved.theme).toBe('midnight');
@@ -28,6 +30,7 @@ describe('UserPreferencesService', () => {
     expect(saved.accent).toBe('enterprise-blue');
     expect(saved.density).toBe('compact');
     expect(saved.template).toBe('crm');
+    expect(saved.textSize).toBe('large');
   });
 
   it('restores the saved appearance presets on a new service instance', () => {
@@ -35,12 +38,14 @@ describe('UserPreferencesService', () => {
     preferences.setTheme('dark');
     preferences.setAccent('ai-violet');
     preferences.setFont('arial');
+    preferences.setTextSize('small');
     preferences.setDensity('compact');
     preferences.setTemplate('marketplace');
 
     expect(document.documentElement.getAttribute('data-template')).toBe('marketplace');
     expect(document.documentElement.getAttribute('data-density')).toBe('compact');
     expect(document.documentElement.getAttribute('data-font')).toBe('arial');
+    expect(document.documentElement.getAttribute('data-font-size')).toBe('small');
   });
 
   it("updates and persists the current user's display profile", () => {

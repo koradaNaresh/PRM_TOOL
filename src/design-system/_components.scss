@@ -262,3 +262,57 @@
     padding: 0;
   }
 }
+
+.app-frame .sidebar .workspace-switcher {
+  height: auto;
+  min-height: 58px;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  padding-block: 8px;
+}
+
+.app-frame .workspace-avatar {
+  flex: 0 0 31px;
+}
+
+.app-frame .workspace-details,
+.app-frame .user-copy {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.app-frame .workspace-details,
+.app-frame .workspace-details b,
+.app-frame .workspace-details small,
+.app-frame .user-copy b,
+.app-frame .user-copy small,
+.app-frame .profile-menu-heading div,
+.app-frame .profile-menu-heading b,
+.app-frame .profile-menu-heading small,
+.app-frame .profile-details span {
+  overflow-wrap: anywhere;
+}
+
+.app-frame .profile-menu-heading > div {
+  min-width: 0;
+}
+
+.app-frame .user-row {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.app-frame .top-user {
+  max-width: clamp(90px, 22vw, 200px);
+  min-width: 0;
+}
+
+.app-frame .top-user > span:nth-child(2) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
