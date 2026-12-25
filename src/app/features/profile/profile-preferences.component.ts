@@ -7,6 +7,7 @@ import {
   DensityPreset,
   FontPreset,
   TemplatePreset,
+  TextSizePreset,
   TextDirection,
   UserPreferencesService
 } from '../../core/services/user-preferences.service';
@@ -32,10 +33,10 @@ export class ProfilePreferencesComponent {
   ];
 
   protected readonly accents: { value: AccentPreset; label: string; color: string }[] = [
-    { value: 'trade-orange', label: 'Clientra blue', color: '#4f7df3' },
-    { value: 'enterprise-blue', label: 'Enterprise blue', color: '#1677ff' },
-    { value: 'ai-violet', label: 'AI violet', color: '#7a3ff2' },
-    { value: 'graphite', label: 'Graphite', color: '#1f2a37' }
+    { value: 'enterprise-blue', label: 'Enterprise blue', color: '#0037b0' },
+    { value: 'trade-orange', label: 'Trade orange', color: '#ac3400' },
+    { value: 'ai-violet', label: 'AI violet', color: '#5800c0' },
+    { value: 'graphite', label: 'Graphite', color: '#233144' }
   ];
 
   protected readonly fonts: { value: FontPreset; label: string; sample: string }[] = [
@@ -43,6 +44,12 @@ export class ProfilePreferencesComponent {
     { value: 'segoe', label: 'Segoe UI', sample: 'Aa' },
     { value: 'arial', label: 'Arial', sample: 'Aa' },
     { value: 'tahoma', label: 'Tahoma', sample: 'Aa' }
+  ];
+
+  protected readonly textSizes: { value: TextSizePreset; label: string; description: string; sample: string }[] = [
+    { value: 'small', label: 'Small', description: 'More information on screen', sample: 'Aa' },
+    { value: 'standard', label: 'Standard', description: 'Balanced reading size', sample: 'Aa' },
+    { value: 'large', label: 'Large', description: 'Larger, easier-to-read text', sample: 'Aa' }
   ];
 
   protected readonly densities: { value: DensityPreset; label: string; description: string }[] = [
@@ -59,6 +66,7 @@ export class ProfilePreferencesComponent {
   protected setTheme(theme: ColorTheme): void { this.preferences.setTheme(theme); }
   protected setAccent(accent: AccentPreset): void { this.preferences.setAccent(accent); }
   protected setFont(font: FontPreset): void { this.preferences.setFont(font); }
+  protected setTextSize(textSize: TextSizePreset): void { this.preferences.setTextSize(textSize); }
   protected setDensity(density: DensityPreset): void { this.preferences.setDensity(density); }
   protected setTemplate(template: TemplatePreset): void { this.preferences.setTemplate(template); }
   protected setDirection(direction: TextDirection): void { this.preferences.setDirection(direction); }

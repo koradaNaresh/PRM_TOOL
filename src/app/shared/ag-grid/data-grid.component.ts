@@ -14,7 +14,6 @@ import {
   RowClickedEvent,
   SelectionChangedEvent
 } from 'ag-grid-community';
-import { PdfExportAdapter } from '../../core/api/pdf-export.adapter';
 import { SpreadsheetExportAdapter } from '../../core/api/spreadsheet-export.adapter';
 import { UserPreferencesService } from '../../core/services/user-preferences.service';
 
@@ -31,7 +30,6 @@ ModuleRegistry.registerModules([AllCommunityModule]);
 })
 export class DataGridComponent implements OnDestroy {
   private readonly spreadsheetExport = inject(SpreadsheetExportAdapter);
-  private readonly pdfExport = inject(PdfExportAdapter);
   private readonly preferences = inject(UserPreferencesService);
   protected readonly isRtl = computed(() => this.preferences.direction() === 'rtl');
   protected readonly pinnedSide = computed(() => this.isRtl() ? 'right' : 'left');
@@ -164,11 +162,6 @@ export class DataGridComponent implements OnDestroy {
   protected exportExcel(): void {
     const { headers, rows } = this.getExportData();
     this.spreadsheetExport.download(rows.map(row => Object.fromEntries(headers.map((header, index) => [header, row[index]]))), this.filename('xlsx'));
-  }
-
-  protected async exportPdf(): Promise<void> {
-    const { headers, rows } = this.getExportData();
-    await this.pdfExport.download(headers, rows, this.gridKey(), this.filename('pdf'), this.isRtl());
   }
 
   protected toggleEnterpriseFeature(feature: 'pivot' | 'grouping' | 'master-detail'): void {

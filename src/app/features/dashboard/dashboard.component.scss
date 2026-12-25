@@ -84,4 +84,88 @@
   .live-pill {
     border-color: color-mix(in srgb, var(--ds-success) 18%, var(--ds-border));
   }
+
+  .pipeline-bar i.orange { background: #ff8a3d; flex: 2; }
+  .pipeline-bar i.blue { background: #468bf2; flex: 1.6; }
+  .pipeline-bar i.purple { background: #9770ee; flex: 1.2; }
+  .pipeline-bar i.green { background: #32b879; flex: 1.6; }
+  .pipeline-list .dot.orange { background: #ff893d; }
+  .pipeline-list .dot.blue { background: #468bf2; }
+  .pipeline-list .dot.purple { background: #9770ee; }
+  .pipeline-list .dot.green { background: #32b879; }
+}
+
+.dashboard {
+  --type-scale: var(--ds-font-scale, 1);
+
+  .welcome-row h1 {
+    font-size: calc(32px * var(--type-scale));
+    line-height: calc(40px * var(--type-scale));
+    letter-spacing: -0.5px;
+  }
+
+  .welcome-row p,
+  .panel-head p,
+  .kpi-top {
+    font-size: calc(14px * var(--type-scale));
+    line-height: calc(20px * var(--type-scale));
+  }
+
+  .eyebrow,
+  .live-pill,
+  .kpi-foot,
+  .chart-summary small,
+  .pipeline-total span,
+  .pipeline-list > div,
+  .activity-copy,
+  .activity-value,
+  .quick-action small,
+  .bottom-callout span {
+    font-size: calc(12px * var(--type-scale));
+    line-height: calc(16px * var(--type-scale));
+  }
+
+  .panel-head h2,
+  .activity-copy b,
+  .quick-action b,
+  .bottom-callout b {
+    font-size: calc(16px * var(--type-scale));
+    line-height: calc(24px * var(--type-scale));
+  }
+
+  .panel-head a,
+  .select-button,
+  .chart-legend,
+  .positive,
+  .pipeline-list b,
+  .activity-value b,
+  .bottom-callout a {
+    font-size: calc(12px * var(--type-scale));
+  }
+
+  .kpi-card,
+  .panel {
+    border-radius: 12px;
+  }
+
+  .kpi-card {
+    min-height: 128px;
+  }
+
+  .kpi-value,
+  .pipeline-total b {
+    font-size: calc(28px * var(--type-scale));
+    line-height: calc(34px * var(--type-scale));
+  }
+
+  .primary-button {
+    min-height: 40px;
+    border-radius: 6px;
+    padding-inline: 16px;
+    font-size: calc(14px * var(--type-scale));
+  }
+
+  .bottom-callout {
+    border-color: color-mix(in srgb, var(--ds-ai) 18%, var(--ds-border));
+  }
 }

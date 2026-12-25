@@ -1,19 +1,20 @@
-<app-error-boundary />
-<div class="app-frame" [class.dark-theme]="darkMode()" [class.public-route]="isPublic()" [class.template-crm]="preferences.template() === 'crm'" [class.template-marketplace]="preferences.template() === 'marketplace'" [class.template-minimal]="preferences.template() === 'minimal'" [attr.dir]="preferences.direction()">
+@if (showWorkspace()) {
+  <app-error-boundary />
+  <div class="app-frame" [class.dark-theme]="darkMode()" [class.public-route]="isPublic()" [class.template-crm]="preferences.template() === 'crm'" [class.template-marketplace]="preferences.template() === 'marketplace'" [class.template-minimal]="preferences.template() === 'minimal'" [attr.dir]="preferences.direction()">
     <aside class="sidebar" [class.sidebar-open]="menuOpen()">
       <a class="brand" routerLink="/dashboard" aria-label="PRM Console home">
         <span class="brand-mark">P</span><span class="brand-copy">PRM Console<span>PART RELATIONSHIP MANAGER</span></span>
       </a>
-      <div class="workspace-switcher"><span class="workspace-avatar">HG</span><span><b>Helix Gearworks</b><small>Verified supplier workspace</small></span><span class="switch-chevron">⌄</span></div>
+      <div class="workspace-switcher"><span class="workspace-avatar">{{ initials(profile()) }}</span><span class="workspace-details"><b>{{ profile().organization }}</b><small>{{ workspaceContext() }}</small></span></div>
       <nav class="side-navigation" aria-label="Main navigation">
-        @for (group of navigation; track group.label) {
+        @for (group of navigation(); track group.label) {
           <div class="nav-group">
             <p class="nav-heading">{{ group.label }}</p>
             @for (item of group.items; track item.path) {
-              @if (canAccess(item.path)) { <a class="nav-link" [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="menuOpen.set(false)">
+              <a class="nav-link" [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="menuOpen.set(false)">
                 <span class="nav-icon">{{ item.icon }}</span><span>{{ item.label }}</span>
                 @if (item.path === '/messages') { <span class="nav-count">3</span> }
-              </a> }
+              </a>
             }
           </div>
         }
@@ -24,8 +25,8 @@
     <div class="main-column">
       <header class="topbar">
         <button class="icon-button mobile-menu" aria-label="Open navigation" (click)="menuOpen.set(!menuOpen())">☰</button>
-        <div class="console-context"><span>CRM WORKSPACE</span><b>{{ pageTitle() }}</b></div>
-        <div class="topbar-actions"><label class="global-search"><span>⌕</span><input aria-label="Search PRM records" placeholder="Search records..." /><kbd>⌘ K</kbd></label><button class="icon-button notification-button" type="button" aria-label="Notifications" routerLink="/messages">♧<i></i></button><button class="top-user" type="button" (click)="toggleProfileMenu()" [attr.aria-expanded]="profileMenuOpen()"><span class="user-avatar">{{ initials(profile()) }}</span><span>{{ displayName(profile()) }}</span><span class="switch-chevron">⌄</span></button>
+        <div class="console-context"><span>{{ workspaceContext() }}</span><b>{{ pageTitle() }}</b></div>
+        <div class="topbar-actions"><label class="global-search"><span>⌕</span><input aria-label="Search PRM records" placeholder="Search records..." /><kbd>⌘ K</kbd></label><button class="icon-button notification-button" type="button" aria-label="Notifications" routerLink="/messages">♧<i></i></button><button class="top-user" type="button" (click)="toggleProfileMenu()" [attr.aria-expanded]="profileMenuOpen()" [attr.title]="displayName(profile())"><span class="user-avatar">{{ initials(profile()) }}</span><span>{{ displayName(profile()) }}</span><span class="switch-chevron">⌄</span></button>
           @if (profileMenuOpen()) {
             <section class="profile-menu" aria-label="User profile and preferences">
               <div class="profile-menu-heading"><span class="user-avatar profile-avatar-large">{{ initials(profile()) }}</span><div><b>{{ displayName(profile()) }}</b><small>{{ profileRoleLabel(profile()) }}</small></div></div>
@@ -40,7 +41,23 @@
           }
         </div>
       </header>
-      <main class="page-host"><router-outlet /></main>
+      <main class="page-host" [attr.aria-busy]="isLoading()"><router-outlet /></main>
       <footer class="app-footer"><span>© 2025 PRM · Part Relationship Manager</span><span>All systems operational <i class="status-dot"></i></span></footer>
     </div>
   </div>
+  @if (isLoading()) {
+    <div class="navigation-loader" role="status" aria-live="polite" aria-label="Loading page">
+      <div class="loader-card">
+        <span class="loader-emblem" aria-hidden="true">
+          <span class="loader-orbit"></span>
+          <span class="loader-letters"><i>P</i><i>R</i><i>M</i></span>
+        </span>
+        <b class="loader-title">PRM</b>
+        <span class="loader-message">Preparing your workspace</span>
+        <span class="loader-progress" aria-hidden="true"><i></i></span>
+      </div>
+    </div>
+  }
+} @else {
+  <router-outlet />
+}

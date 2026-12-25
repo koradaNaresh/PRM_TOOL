@@ -4,7 +4,7 @@ import { roleGuard } from './core/guards/role.guard';
 import { UserRole } from './core/models/generic-response';
 
 const ADMIN_SUPPLIER: UserRole[] = ['ROLE_ADMIN', 'ROLE_SUPPLIER'];
-const ADMIN_BUYER_SUPPLIER: UserRole[] = ['ROLE_ADMIN', 'ROLE_SUPPLIER', 'ROLE_BUYER'];
+const ADMIN_BUYER_SUPPLIER_ROLES: UserRole[] = ['ROLE_ADMIN', 'ROLE_SUPPLIER', 'ROLE_BUYER'];
 const ALL_WORKSPACE_ROLES: UserRole[] = ['ROLE_ADMIN', 'ROLE_SUPPLIER', 'ROLE_BUYER', 'ROLE_ENGINEER'];
 const BUYER_ROLES: UserRole[] = ['ROLE_ADMIN', 'ROLE_BUYER'];
 const CRM_ROLES: UserRole[] = ['ROLE_ADMIN', 'ROLE_ENGINEER', 'ROLE_SUPPLIER'];
@@ -29,17 +29,17 @@ export const routes: Routes = [
   { path: 'storefront/supplier/:id', canActivate: [authGuard], data: { view: 'supplier' }, loadComponent: () => import('./features/marketplace/marketplace-page.component').then(module => module.MarketplacePageComponent) },
   { path: 'storefront/bom', canActivate: [authGuard], data: { view: 'bom' }, loadComponent: () => import('./features/marketplace/marketplace-page.component').then(module => module.MarketplacePageComponent) },
   { path: 'storefront/compare', canActivate: [authGuard], data: { view: 'compare' }, loadComponent: () => import('./features/marketplace/marketplace-page.component').then(module => module.MarketplacePageComponent) },
-  { path: 'rfq', canActivate: [authGuard, roleGuard], data: { view: 'rfq-list', roles: ADMIN_BUYER_SUPPLIER }, loadComponent: () => import('./features/commerce/commerce-page.component').then(module => module.CommercePageComponent) },
-  { path: 'rfq/create', canActivate: [authGuard, roleGuard], data: { view: 'rfq-create', roles: ADMIN_BUYER_SUPPLIER }, loadComponent: () => import('./features/commerce/commerce-page.component').then(module => module.CommercePageComponent) },
-  { path: 'rfq/quotes', canActivate: [authGuard, roleGuard], data: { view: 'quotes', roles: ADMIN_BUYER_SUPPLIER }, loadComponent: () => import('./features/commerce/commerce-page.component').then(module => module.CommercePageComponent) },
+  { path: 'rfq', canActivate: [authGuard, roleGuard], data: { view: 'rfq-list', roles: ALL_WORKSPACE_ROLES }, loadComponent: () => import('./features/commerce/commerce-page.component').then(module => module.CommercePageComponent) },
+  { path: 'rfq/create', canActivate: [authGuard, roleGuard], data: { view: 'rfq-create', roles: ALL_WORKSPACE_ROLES }, loadComponent: () => import('./features/commerce/commerce-page.component').then(module => module.CommercePageComponent) },
+  { path: 'rfq/quotes', canActivate: [authGuard, roleGuard], data: { view: 'quotes', roles: ALL_WORKSPACE_ROLES }, loadComponent: () => import('./features/commerce/commerce-page.component').then(module => module.CommercePageComponent) },
   { path: 'cart', canActivate: [authGuard, roleGuard], data: { view: 'cart', roles: BUYER_ROLES }, loadComponent: () => import('./features/commerce/commerce-page.component').then(module => module.CommercePageComponent) },
   { path: 'checkout', canActivate: [authGuard, roleGuard], data: { view: 'checkout', roles: BUYER_ROLES }, loadComponent: () => import('./features/commerce/commerce-page.component').then(module => module.CommercePageComponent) },
-  { path: 'orders', canActivate: [authGuard, roleGuard], data: { view: 'orders', roles: ADMIN_BUYER_SUPPLIER }, loadComponent: () => import('./features/commerce/commerce-page.component').then(module => module.CommercePageComponent) },
-  { path: 'orders/disputes', canActivate: [authGuard, roleGuard], data: { view: 'disputes', roles: ADMIN_BUYER_SUPPLIER }, loadComponent: () => import('./features/commerce/commerce-page.component').then(module => module.CommercePageComponent) },
-  { path: 'orders/:id', canActivate: [authGuard, roleGuard], data: { view: 'order-detail', roles: ADMIN_BUYER_SUPPLIER }, loadComponent: () => import('./features/commerce/commerce-page.component').then(module => module.CommercePageComponent) },
-  { path: 'disputes', canActivate: [authGuard, roleGuard], data: { view: 'disputes', roles: ADMIN_BUYER_SUPPLIER }, loadComponent: () => import('./features/commerce/commerce-page.component').then(module => module.CommercePageComponent) },
-  { path: 'invoices', canActivate: [authGuard, roleGuard], data: { view: 'invoice', roles: ADMIN_BUYER_SUPPLIER }, loadComponent: () => import('./features/commerce/commerce-page.component').then(module => module.CommercePageComponent) },
-  { path: 'invoices/:id', canActivate: [authGuard, roleGuard], data: { view: 'invoice', roles: ADMIN_BUYER_SUPPLIER }, loadComponent: () => import('./features/commerce/commerce-page.component').then(module => module.CommercePageComponent) },
+  { path: 'orders', canActivate: [authGuard, roleGuard], data: { view: 'orders', roles: ADMIN_BUYER_SUPPLIER_ROLES }, loadComponent: () => import('./features/commerce/commerce-page.component').then(module => module.CommercePageComponent) },
+  { path: 'orders/disputes', canActivate: [authGuard, roleGuard], data: { view: 'disputes', roles: ADMIN_BUYER_SUPPLIER_ROLES }, loadComponent: () => import('./features/commerce/commerce-page.component').then(module => module.CommercePageComponent) },
+  { path: 'orders/:id', canActivate: [authGuard, roleGuard], data: { view: 'order-detail', roles: ADMIN_BUYER_SUPPLIER_ROLES }, loadComponent: () => import('./features/commerce/commerce-page.component').then(module => module.CommercePageComponent) },
+  { path: 'disputes', canActivate: [authGuard, roleGuard], data: { view: 'disputes', roles: ADMIN_BUYER_SUPPLIER_ROLES }, loadComponent: () => import('./features/commerce/commerce-page.component').then(module => module.CommercePageComponent) },
+  { path: 'invoices', canActivate: [authGuard, roleGuard], data: { view: 'invoice', roles: ADMIN_BUYER_SUPPLIER_ROLES }, loadComponent: () => import('./features/commerce/commerce-page.component').then(module => module.CommercePageComponent) },
+  { path: 'invoices/:id', canActivate: [authGuard, roleGuard], data: { view: 'invoice', roles: ADMIN_BUYER_SUPPLIER_ROLES }, loadComponent: () => import('./features/commerce/commerce-page.component').then(module => module.CommercePageComponent) },
   { path: 'crm', pathMatch: 'full', redirectTo: 'crm/dashboard' },
   { path: 'crm/dashboard', ...workspacePage('CRM overview', 'Relationships', 'Relationship health', CRM_ROLES) },
   { path: 'crm/parts', ...workspacePage('Parts catalog', 'Relationships', 'Managed parts', CRM_ROLES) },
@@ -62,9 +62,9 @@ export const routes: Routes = [
   { path: 'admin/platform-settings', ...workspacePage('Platform settings', 'Administration', 'Workspace controls', ['ROLE_ADMIN']) },
   { path: 'admin/users', ...workspacePage('User management', 'Administration', 'Team members', ['ROLE_ADMIN']) },
   { path: 'messages', ...workspacePage('Messages', 'Communication', 'Recent conversations') },
-  { path: 'subscriptions', canActivate: [authGuard, roleGuard], data: { view: 'subscriptions', roles: ADMIN_BUYER_SUPPLIER }, loadComponent: () => import('./features/commerce/commerce-page.component').then(module => module.CommercePageComponent) },
-  { path: 'usage-billing', canActivate: [authGuard, roleGuard], data: { view: 'usage', roles: ADMIN_BUYER_SUPPLIER }, loadComponent: () => import('./features/commerce/commerce-page.component').then(module => module.CommercePageComponent) },
-  { path: 'marketplace/split-payout', canActivate: [authGuard, roleGuard], data: { view: 'split', roles: ADMIN_BUYER_SUPPLIER }, loadComponent: () => import('./features/commerce/commerce-page.component').then(module => module.CommercePageComponent) },
+  { path: 'subscriptions', canActivate: [authGuard, roleGuard], data: { view: 'subscriptions', roles: ADMIN_BUYER_SUPPLIER_ROLES }, loadComponent: () => import('./features/commerce/commerce-page.component').then(module => module.CommercePageComponent) },
+  { path: 'usage-billing', canActivate: [authGuard, roleGuard], data: { view: 'usage', roles: ADMIN_BUYER_SUPPLIER_ROLES }, loadComponent: () => import('./features/commerce/commerce-page.component').then(module => module.CommercePageComponent) },
+  { path: 'marketplace/split-payout', canActivate: [authGuard, roleGuard], data: { view: 'split', roles: ADMIN_BUYER_SUPPLIER_ROLES }, loadComponent: () => import('./features/commerce/commerce-page.component').then(module => module.CommercePageComponent) },
   { path: 'analytics', ...workspacePage('Analytics', 'Analytics', 'Marketplace performance') },
   { path: 'not-found', ...workspacePage('Page not found', 'System', 'Quick links') },
   { path: '**', redirectTo: 'not-found' }

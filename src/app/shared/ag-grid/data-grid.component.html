@@ -7,7 +7,6 @@
       <button class="grid-tool" type="button" (click)="saveView()" title="Save column order, visibility, and frozen columns">▤ <span>Save view</span></button>
       <button class="grid-tool export-csv" type="button" (click)="exportCsv()">↓ <span>CSV</span></button>
       <button class="grid-tool export-xlsx" type="button" (click)="exportExcel()">↓ <span>Excel</span></button>
-      <button class="grid-tool export-pdf" type="button" (click)="exportPdf()">↓ <span>PDF</span></button>
       <span class="toolbar-divider" aria-hidden="true"></span>
       <button class="grid-tool feature-tool" type="button" [class.active]="detailsOpen()" (click)="toggleEnterpriseFeature('master-detail')" title="Show a selected record's details">▤ <span>Details</span></button>
       <button class="grid-tool feature-tool" type="button" [class.active]="groupingMode()" (click)="toggleEnterpriseFeature('grouping')" [attr.aria-label]="enterpriseFeatures() ? 'Toggle row grouping' : 'Row grouping requires AG Grid Enterprise'" title="Row grouping is an AG Grid Enterprise feature">⊞ <span>Group</span>@if (!enterpriseFeatures()) { <small>PRO</small> }</button>
