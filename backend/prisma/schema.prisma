@@ -1,0 +1,229 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                  String                @id @default(uuid()) @db.Uuid
+  name                String                @db.VarChar(120)
+  email               String                @unique @db.VarChar(320)
+  organization        String                @db.VarChar(255)
+  passwordHash        String                @db.VarChar(255)
+  status              UserStatus            @default(PENDING)
+  buyerSegment        BuyerSegment?
+  partnerId           String?               @db.Uuid
+  failedLoginAttempts Int                   @default(0)
+  lockedUntil         DateTime?             @db.Timestamptz(6)
+  sessionVersion      Int                   @default(0)
+  createdAt           DateTime              @default(now()) @db.Timestamptz(6)
+  updatedAt           DateTime              @updatedAt @db.Timestamptz(6)
+  partner             Partner?              @relation(fields: [partnerId], references: [id], onDelete: SetNull)
+  roles               UserRole[]
+  refreshTokens       RefreshToken[]
+  passwordResetTokens PasswordResetToken[]
+  parts               Part[]
+  suppliers           MarketplaceSupplier[]
+  inventoryItems      InventoryItem[]
+  rfqs                Rfq[]
+  marketplaceSeeds    MarketplaceSeed[]
+
+  @@index([status])
+  @@index([partnerId])
+  @@map("users")
+}
+
+model Partner {
+  id          String        @id @default(uuid()) @db.Uuid
+  partnerCode String        @unique @db.VarChar(64)
+  companyName String        @db.VarChar(255)
+  status      PartnerStatus @default(PENDING)
+  createdAt   DateTime      @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime      @updatedAt @db.Timestamptz(6)
+  users       User[]
+
+  @@index([status])
+  @@map("partners")
+}
+
+model Role {
+  id          String           @id @default(uuid()) @db.Uuid
+  name        String           @unique @db.VarChar(64)
+  description String           @db.VarChar(255)
+  users       UserRole[]
+  permissions RolePermission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String           @id @default(uuid()) @db.Uuid
+  key         String           @unique @db.VarChar(128)
+  description String           @db.VarChar(255)
+  roles       RolePermission[]
+
+  @@map("permissions")
+}
+
+model UserRole {
+  userId    String   @db.Uuid
+  roleId    String   @db.Uuid
+  isPrimary Boolean  @default(false)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role      Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@index([roleId])
+  @@map("user_roles")
+}
+
+model RolePermission {
+  roleId       String     @db.Uuid
+  permissionId String     @db.Uuid
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+  @@map("role_permissions")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique @db.Char(64)
+  expiresAt DateTime  @db.Timestamptz(6)
+  revokedAt DateTime? @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @db.Timestamptz(6)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique @db.Char(64)
+  expiresAt DateTime  @db.Timestamptz(6)
+  usedAt    DateTime? @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @db.Timestamptz(6)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, usedAt])
+  @@index([expiresAt])
+  @@map("password_reset_tokens")
+}
+
+model Part {
+  ownerUserId  String   @map("owner_user_id") @db.Uuid
+  id           String   @db.VarChar(64)
+  name         String   @db.VarChar(255)
+  status       String   @db.VarChar(64)
+  manufacturer String?  @db.VarChar(255)
+  owner        String   @db.VarChar(120)
+  amount       Float    @default(0)
+  updated      String   @db.VarChar(64)
+  sortOrder    Int      @default(0) @map("sort_order")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  ownerUser    User     @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+
+  @@id([ownerUserId, id])
+  @@index([ownerUserId, sortOrder])
+  @@map("parts")
+}
+
+model MarketplaceSupplier {
+  ownerUserId String   @map("owner_user_id") @db.Uuid
+  id          String   @db.VarChar(64)
+  name        String   @db.VarChar(255)
+  status      String   @db.VarChar(64)
+  location    String?  @db.VarChar(255)
+  owner       String   @db.VarChar(120)
+  amount      Float    @default(0)
+  updated     String   @db.VarChar(64)
+  sortOrder   Int      @default(0) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  ownerUser   User     @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+
+  @@id([ownerUserId, id])
+  @@index([ownerUserId, sortOrder])
+  @@map("marketplace_suppliers")
+}
+
+model InventoryItem {
+  ownerUserId String   @map("owner_user_id") @db.Uuid
+  id          String   @db.VarChar(64)
+  name        String   @db.VarChar(255)
+  status      String   @db.VarChar(64)
+  owner       String   @db.VarChar(120)
+  amount      Float    @default(0)
+  updated     String   @db.VarChar(64)
+  sortOrder   Int      @default(0) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  ownerUser   User     @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+
+  @@id([ownerUserId, id])
+  @@index([ownerUserId, sortOrder])
+  @@map("inventory_items")
+}
+
+model Rfq {
+  ownerUserId String   @map("owner_user_id") @db.Uuid
+  id          String   @db.VarChar(64)
+  name        String   @db.VarChar(255)
+  status      String   @db.VarChar(64)
+  owner       String   @db.VarChar(120)
+  amount      Float    @default(0)
+  updated     String   @db.VarChar(64)
+  partNumber  String?  @map("part_number") @db.VarChar(120)
+  quantity    Int?
+  dueDate     String?  @map("due_date") @db.VarChar(64)
+  notes       String?  @db.Text
+  sortOrder   Int      @default(0) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  ownerUser   User     @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+
+  @@id([ownerUserId, id])
+  @@index([ownerUserId, sortOrder])
+  @@map("rfqs")
+}
+
+model MarketplaceSeed {
+  ownerUserId   String   @map("owner_user_id") @db.Uuid
+  resource      String   @db.VarChar(32)
+  initializedAt DateTime @default(now()) @map("initialized_at") @db.Timestamptz(6)
+  ownerUser     User     @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+
+  @@id([ownerUserId, resource])
+  @@map("marketplace_seeds")
+}
+
+enum PartnerStatus {
+  PENDING
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+  REJECTED
+}
+
+enum UserStatus {
+  PENDING
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum BuyerSegment {
+  B2B
+  B2C
+}

@@ -1,13 +1,15 @@
 # See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
 
 # Compiled output
-/dist
+**/dist/
 /tmp
 /out-tsc
 /bazel-out
+*.tsbuildinfo
 
 # Node
-/node_modules
+**/node_modules/
+**/generated/prisma/
 npm-debug.log
 npm-debug.log.*
 yarn-error.log
@@ -29,11 +31,11 @@ pnpm-debug.log*
 secrets/
 
 # Test and tool output
-/coverage
-/cypress/videos
-/cypress/screenshots
-/playwright-report
-/test-results
+**/coverage/
+**/cypress/videos/
+**/cypress/screenshots/
+**/playwright-report/
+**/test-results/
 
 # IDEs and editors
 .idea/
@@ -54,7 +56,7 @@ secrets/
 .history/*
 
 # Miscellaneous
-/.angular/cache
+**/.angular/cache/
 .sass-cache/
 /connect.lock
 /libpeerconnection.log
